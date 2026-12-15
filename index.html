@@ -1,0 +1,1644 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Repères</title>
+<meta name="description" content="Quiz d'histoire des pays traversés pendant mon voyage">
+<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12161f" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Repères">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;font-size:14px}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
+/* Même charte que l'appli Stats : fond crème, bleu pétrole, sarcelle, corail, jaune safran. */
+:root{
+  --bg:#fbfaf7; --surface:#FFFFFF; --surface2:#f1efea; --ink:#161a24; --muted:#5d6372; --line:#e3e1dc;
+  --hero:#264653; --lapis:#264653; --lapis-ink:#FFFFFF; --turq:#2a9d8f; --saffron:#a8780f; --saffron-soft:#f8eed3; --yel:#e9c46a;
+  --coral:#e76f51; --good:#1f8a7d; --good-soft:#e1f2ef; --bad:#d4573a; --bad-soft:#fbe7e1;
+  --sea:#e7eef0; --land:#FFFFFF; --land-line:#c9d3d6; --visited:#cfe3e6; --current:#8fc0c6;
+  --f-display:-apple-system, system-ui, "Helvetica Neue", sans-serif;
+  --f-body:-apple-system, system-ui, "Helvetica Neue", sans-serif;
+  --r:18px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161f; --surface:#1a2030; --surface2:#232a3c; --ink:#eef0f5; --muted:#9aa2b4; --line:#283042;
+  --hero:#2f5a6b; --lapis:#8cc3cf; --lapis-ink:#12161f; --turq:#4cc0b1; --saffron:#e9c46a; --saffron-soft:#3a3119;
+  --coral:#e97c61; --good:#4cc0b1; --good-soft:#173230; --bad:#ef8a70; --bad-soft:#3d221c;
+  --sea:#141b27; --land:#222b3d; --land-line:#384660; --visited:#2b4f5c; --current:#3f7d8c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161f; --surface:#1a2030; --surface2:#232a3c; --ink:#eef0f5; --muted:#9aa2b4; --line:#283042;
+  --hero:#2f5a6b; --lapis:#8cc3cf; --lapis-ink:#12161f; --turq:#4cc0b1; --saffron:#e9c46a; --saffron-soft:#3a3119;
+  --coral:#e97c61; --good:#4cc0b1; --good-soft:#173230; --bad:#ef8a70; --bad-soft:#3d221c;
+  --sea:#141b27; --land:#222b3d; --land-line:#384660; --visited:#2b4f5c; --current:#3f7d8c; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg)}
+body{color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.app{max-width:640px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:12px calc(96px + env(safe-area-inset-bottom,0px))}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right))}
+.bnav button{border:0;background:none;border-radius:12px;min-height:52px;padding:4px 0;display:grid;justify-items:center;gap:2px;color:var(--muted);font-size:11.5px;letter-spacing:-.01em}
+.bnav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bnav button.on{color:var(--lapis);font-weight:700}
+.prow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.prow .flag{font-size:1.6rem;line-height:1}
+.prow .nm{font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surface)}
+.seg button{border:0;background:none;border-radius:999px;padding:7px 12px;font-size:.84rem;color:var(--muted);min-height:34px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
+
+.setlinks{display:flex;flex-direction:column;gap:8px}
+.setlinks button{display:flex;align-items:center;gap:12px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-weight:600}
+.setlinks small{display:block;font-weight:400;color:var(--muted);font-size:.82rem}
+.setlinks svg{width:22px;height:22px;stroke:var(--turq);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.02em;font-weight:800}
+h1{font-size:clamp(28px,7.5vw,34px);line-height:1.08}
+h2{font-size:1.3rem;line-height:1.2}
+h3{font-size:1.05rem}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--lapis)}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.eyebrow{font-size:.78rem;letter-spacing:.02em;color:var(--muted);font-weight:700}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+.stack{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.view{display:flex;flex-direction:column;gap:20px}
+.hero{display:flex;flex-direction:column;gap:6px}
+.btn{border:0;border-radius:999px;padding:12px 20px;font-weight:600;background:var(--surface2);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;text-decoration:none;color:var(--ink);text-align:center}
+.btn.primary{background:var(--coral);color:#fff;font-weight:700}
+.btn.ghost{background:var(--surface);border:1px solid var(--line)}
+.btn.sm{min-height:36px;padding:8px 12px;font-size:.88rem}
+.btn:disabled{opacity:.5;cursor:default}
+.grow{flex:1}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 4px 4px;scrollbar-width:none;margin-inline:-4px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 13px;min-height:34px;font-size:.88rem;white-space:nowrap}
+.chip.soon{border-style:dashed;color:var(--muted)}
+.chips .sep{flex:none;align-self:center;font-size:.78rem;font-weight:700;color:var(--muted);padding:0 2px 0 6px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip small{opacity:.7;margin-left:4px;font-size:.78rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.filters{display:flex;flex-direction:column;gap:6px}
+#v-quiz{gap:12px}
+#v-quiz .selinfo{font-size:.8rem}
+.filters .eyebrow{padding-left:2px}
+
+/* Révision */
+.due{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.due div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.due b{display:block;font-family:var(--f-display);font-weight:800;font-size:1.45rem;font-variant-numeric:tabular-nums;line-height:1.2}
+.due span{font-size:.78rem;color:var(--muted)}
+.due .hot b{color:var(--saffron)}
+
+/* Cartes */
+.mapcard{padding:0;overflow:hidden}
+.mapcard header{padding:14px 16px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.map{display:block;width:100%;height:auto;background:var(--sea)}
+.map .land{fill:var(--land);stroke:var(--land-line);stroke-width:.6;stroke-linejoin:round}
+.map .land.visited{fill:var(--visited)}
+.map .land.current{fill:var(--current)}
+.map .grat{stroke:var(--land-line);stroke-width:.5;fill:none;stroke-dasharray:2 3;opacity:.7}
+.map .path{stroke:var(--saffron);stroke-width:2.2;fill:none;stroke-dasharray:5 4;stroke-linecap:round}
+.map .dot{fill:var(--lapis);stroke:var(--surface);stroke-width:2}
+.map .num{fill:var(--lapis-ink);font-size:9.5px;font-weight:700;font-family:var(--f-body);pointer-events:none}
+.map .lab{fill:var(--ink);font-size:10px;font-weight:600;font-family:var(--f-body);paint-order:stroke;stroke:var(--land);stroke-width:3px;stroke-linejoin:round}
+.map .cap{fill:var(--ink);opacity:.75}
+.map .pin{fill:var(--saffron);stroke:var(--surface);stroke-width:2.5}
+.map .hit{fill:transparent;cursor:pointer}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;padding:10px 16px 14px;font-size:.82rem;color:var(--muted)}
+.legend b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* Pays */
+.countries{display:flex;flex-direction:column;gap:8px}
+.country.soon{border-style:dashed;background:transparent}
+.country{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;text-align:left;width:100%}
+.country .flag{font-size:1.7rem;line-height:1}
+.country .nm{font-weight:600}
+.country .sub{font-size:.82rem;color:var(--muted)}
+.country .seg3{height:14px;margin-top:6px}
+.country .sub .hot{color:var(--saffron);font-weight:600}
+.step{font-family:var(--f-display);font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{display:flex;height:5px;border-radius:9px;background:var(--surface2);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%}
+.bar .b1{background:var(--turq)} .bar .b2{background:var(--saffron)}
+
+/* Quiz */
+.qcard{display:flex;flex-direction:column;gap:12px}
+#quiz-body > .card{padding:14px 16px}
+.qmeta{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:.84rem;color:var(--muted)}
+.qmeta > span:first-child{min-width:0}
+.qmeta .score{flex:none;white-space:nowrap}
+.tag{display:inline-block;background:var(--surface2);border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:600;color:var(--muted)}
+.tag.new{background:var(--saffron-soft);color:var(--saffron)}
+.tag.soon{background:transparent;border:1px dashed var(--line);color:var(--muted)}
+.qtext{font-family:var(--f-display);font-size:1.2rem;line-height:1.25;font-weight:800;letter-spacing:-.01em;text-wrap:pretty}
+.choices{display:flex;flex-direction:column;gap:7px}
+.choice{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:9px 12px;min-height:44px;display:flex;gap:10px;align-items:center}
+.choice .k{flex:none;width:26px;height:26px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;font-size:.8rem;font-weight:600}
+.choice.ok{border-color:var(--good);background:var(--good-soft)}
+.choice.ok .k{background:var(--good);color:var(--surface)}
+.choice.ko{border-color:var(--bad);background:var(--bad-soft)}
+.choice.ko .k{background:var(--bad);color:var(--surface)}
+.choice:disabled{cursor:default;color:var(--ink)}
+.verdict{border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.verdict.ok{background:var(--good-soft)} .verdict.ko{background:var(--bad-soft)}
+.verdict strong{font-family:var(--f-display);font-size:1.05rem}
+.verdict.ok strong{color:var(--good)} .verdict.ko strong{color:var(--bad)}
+.verdict .next{font-size:.86rem;color:var(--muted)}
+.linkbtn{border:0;background:none;padding:0 0 0 4px;color:var(--muted);text-decoration:underline;font-size:inherit}
+.flagged{color:var(--muted)}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.flaglist{white-space:pre-wrap;font:inherit;font-size:.82rem;background:var(--surface2);border-radius:12px;padding:12px;margin:0;max-height:40vh;overflow:auto}
+#flag-note{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;background:var(--surface);color:var(--ink)}
+.score{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
+.selinfo{font-size:.86rem;color:var(--muted)}
+
+/* Feuille */
+.sheet{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:flex-end}
+.sheet .scrim{position:absolute;inset:0;background:rgba(8,12,22,.45)}
+.sheet .panel{position:relative;background:var(--bg);border-radius:20px 20px 0 0;max-height:calc(100% - env(safe-area-inset-top,0px) - 24px);display:flex;flex-direction:column;animation:up .22s ease-out;width:100%;max-width:640px;margin:0 auto}
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheet .panel{animation:none}}
+.sheet .bar-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+.sheet .body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:18px}
+.sheet .body > *{flex-shrink:0}
+.close{border:0;background:var(--surface2);width:36px;height:36px;border-radius:50%;font-size:1.1rem;flex:none}
+.answerline{background:var(--saffron-soft);border-radius:12px;padding:12px 14px}
+.answerline .eyebrow{color:var(--saffron)}
+.prose{display:flex;flex-direction:column;gap:10px;max-width:65ch}
+.prose ul{margin:0;padding-left:20px}
+.thinking{color:var(--muted);font-style:italic}
+.timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.timeline li{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.timeline li:first-child{border-top:0}
+.timeline .y{font-family:var(--f-display);font-weight:700;color:var(--lapis);font-variant-numeric:tabular-nums}
+.links{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.links a{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 6px;font-size:.85rem;font-weight:600;text-align:center}
+.links svg{width:22px;height:22px;stroke:var(--lapis);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.minimap{border-radius:12px;border:1px solid var(--line);overflow:hidden;background:var(--surface)}
+.minimap p{padding:10px 14px;font-size:.88rem}
+.pergroup{display:flex;flex-direction:column}
+.pergroup h3{font-size:.98rem;padding-top:10px}
+.pergroup .r{font-size:.8rem;color:var(--muted);font-weight:500;font-family:var(--f-body)}
+.qlist button{text-align:left;border:0;background:none;padding:11px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:10px;align-items:baseline;width:100%}
+.st{font-size:.76rem;font-weight:600;white-space:nowrap;color:var(--muted)}
+.lv{font-size:.7rem;font-weight:700;white-space:nowrap;border-radius:999px;padding:3px 8px;align-self:center}
+.lv.acq{background:var(--hero);color:#fff} .lv.enc{background:#2a9d8f;color:#fff} .lv.new{background:var(--surface2);color:var(--muted)}
+.h2 .r{font-weight:500}
+.st.due{color:var(--saffron)} .st.new{color:var(--lapis)}
+.notice{border-radius:12px;padding:12px 14px;background:var(--saffron-soft);font-size:.92rem}
+.err{color:var(--bad);font-size:.92rem}
+.danger{color:var(--bad)}
+
+/* En-tête et menu */
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:relative}
+.menu-btn{flex:none;border:1px solid var(--line);background:var(--surface);min-height:44px;padding:0 18px;border-radius:999px;font-size:1rem;font-weight:500;color:var(--ink)}
+.menu-btn svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round}
+.menu{position:absolute;right:0;top:54px;z-index:25;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(8,12,22,.18);min-width:240px;padding:6px;display:flex;flex-direction:column}
+.menu button{border:0;background:none;text-align:left;padding:12px;border-radius:10px;display:flex;gap:12px;align-items:center;font-weight:600}
+.menu button:hover,.menu button:focus-visible{background:var(--surface2)}
+.menu svg{width:20px;height:20px;stroke:var(--turq);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.menu small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
+.sub-h{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.98rem;margin-top:6px}
+.sub-h i{width:10px;height:10px;border-radius:50%;background:var(--yel);flex:none}
+.big{background:var(--hero);color:#fff;border-radius:22px;padding:20px 22px 18px;display:flex;flex-direction:column;gap:2px}
+.big .lb{font-size:1.02rem;opacity:.9}
+.big .n{font-size:clamp(54px,17vw,76px);font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:4px}
+.big .sb{font-size:1rem;opacity:.9;margin-top:6px}
+.stk{display:flex;gap:4px;height:14px;padding:3px;border-radius:99px;background:#fff;margin-top:16px}
+.stk i{display:block;height:100%;border-radius:99px;min-width:6px}
+.stk .s1{background:var(--hero)} .stk .s2{background:#2a9d8f} .stk .s3{background:#e9c46a} .stk .s4{background:#c4cad3}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:.88rem}
+.lg span{display:inline-flex;align-items:center;gap:7px}
+.lg span::before{content:"";width:14px;height:14px;border-radius:4px;border:2px solid #fff;background:var(--c,transparent);box-sizing:border-box}
+.w3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.h2{font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
+.segcard{display:flex;flex-direction:column;gap:2px;padding:14px 14px 12px}
+.lg2{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.78rem;color:var(--muted);margin-bottom:6px}
+.lg2 b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.lg2 .a,.seg3 .a{background:var(--hero)} .lg2 .e,.seg3 .e{background:#2a9d8f} .lg2 .n,.seg3 .n{background:var(--surface2)}
+.sr{display:grid;grid-template-columns:118px 1fr;gap:10px;align-items:center;border:0;background:none;padding:6px 0;text-align:left;font-size:.9rem;color:var(--ink);width:100%}
+.sr .sl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr .fl{font-size:1.1rem;margin-right:6px;vertical-align:-2px}
+.seg3{display:flex;gap:2px;height:20px;min-width:0}
+.seg3 i{display:flex;align-items:center;justify-content:center;border-radius:5px;font-style:normal;font-size:.62rem;font-weight:700;letter-spacing:-.02em;color:#fff;min-width:4px;overflow:hidden;white-space:nowrap;font-variant-numeric:tabular-nums}
+.seg3 .n{color:var(--muted)}
+.soonline{margin-top:8px;padding-top:10px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+.soonline span{font-size:1.15rem;letter-spacing:3px}
+.w3 > div{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 14px 16px;min-width:0}
+.w3 b{display:block;font-size:1.5rem;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.w3 span{display:block;font-size:.84rem;color:var(--muted);line-height:1.3;margin-top:4px}
+.done{display:flex;flex-direction:column;gap:12px;text-align:left}
+.done .big{font-family:var(--f-display);font-size:1.3rem;font-weight:800;background:none;color:inherit;padding:0;border-radius:0}
+/* Statistiques */
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.kpis div{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px}
+.kpis b{display:block;font-family:var(--f-display);font-weight:800;font-size:1.5rem;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpis span{font-size:.8rem;color:var(--muted)}
+.srow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.srow .v{font-variant-numeric:tabular-nums;font-size:.88rem;color:var(--muted);text-align:right}
+.srow .bar{grid-column:1 / -1;margin-top:4px}
+.srow button{all:unset;cursor:pointer}
+.skeleton{height:120px;border-radius:var(--r);background:var(--surface2)}
+/* Photos */
+.wiki{margin:0;border-radius:12px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.wiki .ph{aspect-ratio:4/3;max-width:100%;background:var(--surface2);display:block;width:100%;object-fit:cover}
+.wiki figcaption{padding:8px 12px;font-size:.8rem;color:var(--muted)}
+.wiki figcaption a{color:var(--muted)}
+/* Exercices */
+.tag.ex{background:var(--surface2);color:var(--turq)}
+.ord{display:flex;flex-direction:column;gap:8px}
+.ord .end{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;padding-left:4px}
+.ord .it{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 8px 8px 12px;min-height:58px;display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;transition:transform .15s ease}
+.ord .pos{font-family:var(--f-display);font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;text-align:center}
+.ord .arrows{display:flex;flex-direction:column;gap:4px}
+.ord .arrows button{width:40px;height:30px;border:0;border-radius:8px;background:var(--surface2);display:grid;place-items:center}
+.ord .arrows button:disabled{opacity:.3;cursor:default}
+.ord .arrows svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ord .yr{font-family:var(--f-display);font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.ord .it.ok{border-color:var(--good);background:var(--good-soft)} .ord .it.ok .pos{color:var(--good)}
+.ord .it.ko{border-color:var(--bad);background:var(--bad-soft)} .ord .it.ko .pos{color:var(--bad)}
+.ord .slot{border:1.5px dashed var(--line);background:transparent;border-radius:12px;padding:8px 12px;min-height:52px;display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;text-align:left;width:100%;color:var(--muted)}
+.ord .slot.full{border-style:solid;border-color:var(--lapis);background:var(--surface);color:var(--ink)}
+.ord .slot .x{font-size:.9rem;color:var(--muted)}
+.pool{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.pool button{border:1.5px solid var(--line);background:var(--surface2);border-radius:12px;padding:12px 14px;min-height:50px;text-align:left}
+.ord .fix{display:block;font-size:.8rem;color:var(--bad);font-weight:600;margin-top:2px}
+.ord small{display:block;color:var(--muted);font-size:.8rem}
+@media (prefers-reduced-motion:reduce){.ord .it{transition:none}}
+.map .xpin{fill:var(--lapis);stroke:var(--surface);stroke-width:2.5;cursor:pointer}
+.map .xpin.ok{fill:var(--good)} .map .xpin.ko{fill:var(--bad)} .map .xpin.dim{opacity:.55}
+.map .xlet{fill:var(--lapis-ink);font-size:12px;font-weight:700;font-family:var(--f-body);pointer-events:none}
+.map .xname{fill:var(--ink);font-size:10.5px;font-weight:600;font-family:var(--f-body);paint-order:stroke;stroke:var(--land);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.near{font-size:.86rem;color:var(--turq);font-weight:600}
+/* Frise */
+:root{--pc1:#264653;--pc2:#2a9d8f;--pc3:#b9851c;--pc4:#e76f51;--pc5:#6d597a;--pc6:#457b9d}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pc1:#8cc3cf;--pc2:#4cc0b1;--pc3:#e9c46a;--pc4:#ef8a70;--pc5:#b8a3c8;--pc6:#8fb8d6}}
+:root[data-theme="dark"]{--pc1:#8cc3cf;--pc2:#4cc0b1;--pc3:#e9c46a;--pc4:#ef8a70;--pc5:#b8a3c8;--pc6:#8fb8d6}
+.fr-band{display:flex;gap:3px;border-radius:12px;overflow:hidden}
+.fr-band button{all:unset;cursor:pointer;flex:1;min-width:0;background:var(--pc);color:var(--bg);padding:10px 6px;font-size:.7rem;font-weight:700;line-height:1.2;text-align:center;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.frise{display:flex;flex-direction:column;gap:6px}
+.fr-per{--soft:color-mix(in srgb, var(--pc) 13%, var(--surface));display:flex;flex-direction:column;gap:10px;scroll-margin-top:8px}
+.fr-per > header{display:flex;align-items:center;gap:10px;padding:12px 0 2px}
+.fr-per > header i{flex:none;width:12px;height:12px;border-radius:4px;background:var(--pc)}
+.fr-per > header b{font-family:var(--f-display);font-size:1.02rem}
+.fr-per > header span{font-size:.8rem;color:var(--muted)}
+.fr-ev{all:unset;cursor:pointer;display:grid;grid-template-columns:64px 18px 1fr;align-items:stretch;min-height:64px}
+.fr-ev .y{font-family:var(--f-display);font-weight:700;color:var(--pc);font-variant-numeric:tabular-nums;font-size:.98rem;line-height:1.15;padding-top:14px;text-align:right;padding-right:8px;overflow-wrap:anywhere}
+.fr-ev .y.long{font-size:.78rem}
+.fr-ev .rail{position:relative}
+.fr-ev .rail::before{content:"";position:absolute;left:8px;top:-10px;bottom:-10px;width:2px;background:color-mix(in srgb, var(--pc) 40%, transparent)}
+.fr-ev .rail::after{content:"";position:absolute;left:3px;top:17px;width:12px;height:12px;border-radius:50%;background:var(--pc);box-shadow:0 0 0 3px var(--bg)}
+.fr-ev .card{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;padding:8px;background:var(--soft);border:0;border-radius:12px}
+.fr-ev .th{width:56px;height:56px;border-radius:9px;background:color-mix(in srgb, var(--pc) 22%, var(--surface));background-size:cover;background-position:center;display:grid;place-items:center;color:var(--pc);font-family:var(--f-display);font-weight:700;font-size:.8rem}
+.fr-ev .t{font-size:.95rem;line-height:1.3;font-weight:500}
+.fr-more{align-self:center;margin-top:8px}
+</style>
+
+<div class="app view">
+  <header class="top">
+    <div class="hero">
+      <h1 id="h-title">Quiz</h1>
+      <span id="h-eyebrow" hidden></span>
+    </div>
+    <button class="menu-btn" id="menu-btn" data-act="settings">Réglages</button>
+  </header>
+  <section class="view" id="v-quiz">
+    <div class="filters">
+      <div class="chips" id="f-theme" role="group" aria-label="Thème des questions"></div>
+      <div class="chips" id="f-country" role="group" aria-label="Choisir un pays"></div>
+      <div class="chips" id="f-period" role="group" aria-label="Choisir une période"></div>
+      <p class="selinfo" id="f-info"></p>
+    </div>
+    <div id="quiz-body"><div class="skeleton"></div></div>
+  </section>
+  <section class="view" id="v-prog" hidden>
+    <div id="strip" class="stack" style="gap:10px"></div>
+    <div id="prog-body" class="stack" style="gap:22px"></div>
+  </section>
+  <section class="view" id="v-frises" hidden>
+    <div id="frises-body" class="stack" style="gap:14px"></div>
+  </section>
+  <section class="view" id="v-pays" hidden>
+    <div id="pays-body" class="stack" style="gap:14px"></div>
+  </section>
+</div>
+
+<nav class="bnav" id="bnav" aria-label="Onglets">
+  <button type="button" data-tab="quiz" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><circle cx="12" cy="17" r=".6"/></svg><span>Quiz</span></button>
+  <button type="button" data-tab="prog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg><span>Progrès</span></button>
+  <button type="button" data-tab="frises"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><circle cx="6" cy="12" r="2"/><circle cx="13" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M6 8V5M13 8V4M19 8V6"/></svg><span>Frises</span></button>
+  <button type="button" data-tab="pays"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span>Questions</span></button>
+</nav>
+
+<div id="sheet-root"></div>
+
+<script>
+(() => {
+"use strict";
+const STANDALONE = true;
+/* ---------- état ---------- */
+const S = {
+  countries: [], db: null, sample: null, loaded: false,
+  srs: load("qh-srs", {}),
+  quiz: { country: "all", period: "all", theme: load("qh-theme", "hist"), st: "all", type: "q", seq: 0, cur: null, ex: null, answered: null, score: 0, total: 0, recent: [] },
+  pos: null, exStats: load("qh-ex", {})
+};
+function load(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])).replace(/ ([?!:;»%])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60) || ("pays-" + Date.now());
+/* Questions « En quelle année ? » : une par question de base, tirée de sa date repère la plus proche. */
+const YQ = new WeakMap();
+function hashStr(t){ let h = 2166136261; for(let i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function seeded(seed){ return () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const fmtY = y => y < 0 ? `${-y} av. J.-C.` : String(y);
+function yearQs(c){
+  if(YQ.has(c)) return YQ.get(c);
+  const base = c.questions || [], nowY = new Date().getFullYear();
+  const years = [];
+  for(const q of base){ if(q.yq) years.push(q.yq[1]); for(const [ys, , minor] of (q.dt||[])){ const py = parseYear(ys); if(py && py.exact && !minor) years.push(py.y); } }
+  const out = [];
+  for(const q of base){
+    if(!q.yq) continue;
+    const [text, y, expl] = q.yq;
+    const rnd = seeded(hashStr(q.id));
+    const sh = arr => { const a = arr.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const ch = [y];
+    const ok = v => ch.every(x => Math.abs(x - v) >= 2) && v <= nowY && (y < 0) === (v < 0);
+    const span = Math.abs(y) < 1000 ? 300 : 120;
+    for(const v of sh([...new Set(years.filter(v => v !== y && Math.abs(v - y) <= span))])){ if(ch.length >= 4) break; if(ok(v)) ch.push(v); }
+    for(const dd of sh([-23,-11,-6,4,9,17,31,-40,13,-17,3,-3])){ if(ch.length >= 4) break; if(ok(y + dd)) ch.push(y + dd); }
+    if(ch.length < 4) continue;
+    out.push({ id: "y-" + q.id, kind: "year", src: q.id, per: q.per, y, q: text, c: ch.map(fmtY), a: 0, e: expl, d: q.d, dt: [], p: q.p, w: q.w });
+  }
+  YQ.set(c, out); return out;
+}
+const qsOf = c => [...(c.questions||[]), ...yearQs(c)];
+const allQ = () => S.countries.flatMap(c => qsOf(c).map(q => ({...q, cid:c.id})));
+const APPV = "24 (15 déc.)"; /* même numéro que VERSION dans sw.js */
+S.flags = load("qh-flags", {});
+const GEO_ST = { villes: "Villes", relief: "Relief et eau", frontieres: "Frontières", population: "Population", economie: "Économie" };
+const byId = id => S.countries.find(c => c.id === id);
+S.statut = load("qh-statut", {});
+/* Confidentialité (15 déc. 2026) : l'ordre des étapes et les statuts ne sont plus dans pays.json (public),
+   seulement dans ce téléphone (qh-order, qh-statut) et dans la sauvegarde. Un pays inconnu est « à venir ». */
+S.order = load("qh-order", []);
+const isSoon = c => !!c && (S.statut[c.id] ? S.statut[c.id] === "prevu" : (c.order == null || c.statut === "prevu"));
+function migrateOrder(list){
+  if(S.order.length || !list.some(c => c.order != null)) return;
+  S.order = list.slice().sort((a,b) => (a.order||0) - (b.order||0)).map(c => c.id);
+  for(const c of list) if(!S.statut[c.id]) S.statut[c.id] = c.statut === "prevu" ? "prevu" : "visite";
+  save("qh-order", S.order); save("qh-statut", S.statut);
+}
+function sortByOrder(list){
+  const ix = id => { const i = S.order.indexOf(id); return i < 0 ? 1e6 : i; };
+  return list.slice().sort((a,b) => ix(a.id) - ix(b.id) || (a.order||0) - (b.order||0) || a.name.localeCompare(b.name, "fr"));
+}
+const doneC = () => S.countries.filter(c => !isSoon(c));
+const soonC = () => S.countries.filter(isSoon);
+const doneQ = () => doneC().flatMap(c => qsOf(c).map(q => ({...q, cid:c.id})));
+const periodOf = (c, q) => (c?.periods||[]).find(p => p.id === q.per);
+const L = ["A","B","C","D","E"];
+const pl = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
+
+/* Grandes époques pour le mode « tous les pays » */
+const ERAS = [
+  { id:"e1", n:"Avant 1800", t:y => y < 1800 },
+  { id:"e2", n:"XIXe siècle", t:y => y >= 1800 && y < 1914 },
+  { id:"e3", n:"1914-1945", t:y => y >= 1914 && y < 1945 },
+  { id:"e4", n:"1945-1991", t:y => y >= 1945 && y < 1991 },
+  { id:"e5", n:"Depuis 1991", t:y => y >= 1991 }
+];
+
+/* ---------- révision espacée ---------- */
+const MIN = 6e4, DAY = 864e5;
+const STEPS = [1*DAY, 3*DAY, 7*DAY, 16*DAY, 35*DAY, 90*DAY];
+const ACQ = 3; /* niveau à partir duquel une question est « acquise » (16 jours ou plus) */
+/* Passage à l'ancien système (qui commençait par 10 minutes) : on décale les niveaux d'un cran. */
+if(load("qh-srs-v", 1) < 2){ for(const s of Object.values(S.srs)) s.b = Math.max(0, (s.b||0) - 1); save("qh-srs", S.srs); save("qh-srs-v", 2); }
+S.streak = load("qh-streak", { cur: 0, best: 0 });
+function levelOf(qid){ const s = S.srs[qid]; return !s ? "new" : s.b >= ACQ && !s.lastKo ? "acq" : "enc"; }
+function srsState(qid, now = Date.now()){
+  const s = S.srs[qid];
+  if(!s) return "new";
+  return s.due <= now ? "due" : "later";
+}
+function review(qid, ok){
+  const now = Date.now(), prev = S.srs[qid];
+  const s = prev || { b: 0, ok: 0, ko: 0 };
+  if(ok){
+    if(prev){
+      /* Pas de pénalité pour une absence : si la bonne réponse arrive longtemps après, on compte le temps réellement écoulé. */
+      const el = now - (s.last || now), i = STEPS.findIndex(x => x > el);
+      s.b = Math.min(Math.max(s.b + 1, i < 0 ? STEPS.length - 1 : i), STEPS.length - 1);
+    } else s.b = 0;
+    s.ok++; s.lastKo = false; s.due = now + STEPS[s.b];
+  } else {
+    s.b = prev ? Math.max(0, s.b - 2) : 0; s.ko++; s.lastKo = true; s.due = now + DAY;
+  }
+  s.last = now;
+  S.srs[qid] = s; save("qh-srs", S.srs);
+  if(ok){ S.streak.cur++; S.streak.best = Math.max(S.streak.best, S.streak.cur); } else S.streak.cur = 0;
+  save("qh-streak", S.streak);
+  return s;
+}
+function inWords(ms){
+  if(ms < 60*MIN) return "dans " + Math.max(1, Math.round(ms/MIN)) + " minutes";
+  const d = Math.round(ms/DAY);
+  if(d <= 1) return "demain";
+  if(d < 14) return "dans " + d + " jours";
+  if(d < 60) return "dans " + Math.round(d/7) + " semaines";
+  return "dans " + Math.round(d/30) + " mois";
+}
+function laterLabel(qid){
+  const s = S.srs[qid]; if(!s) return "nouvelle";
+  const ms = s.due - Date.now();
+  if(ms <= 0) return "à revoir";
+  return inWords(ms).replace("dans ", "dans ");
+}
+function counts(qs){
+  const now = Date.now(); let due = 0, nw = 0, acq = 0, enc = 0;
+  for(const q of qs){ const lv = levelOf(q.id); if(lv === "new") nw++; else { if(lv === "acq") acq++; else enc++; if(srsState(q.id, now) === "due") due++; } }
+  return { due, nw, acq, enc, learned: acq + enc, n: qs.length };
+}
+
+/* ---------- menu ---------- */
+function toggleMenu(){}
+/* ---------- onglets ---------- */
+const TABS = { quiz: "Quiz", prog: "Progrès", frises: "Frises", pays: "Questions" };
+S.tab = "quiz";
+function setTab(t){
+  S.tab = t;
+  for(const k of Object.keys(TABS)) $("#v-" + k).hidden = k !== t;
+  document.querySelectorAll("#bnav [data-tab]").forEach(b => { const on = b.dataset.tab === t; b.classList.toggle("on", on); if(on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  $("#h-title").textContent = TABS[t];
+  renderTop();
+  if(t === "prog") renderProg();
+  if(t === "frises") renderFrisesTab();
+  $(t === "pays" ? "#v-pays" : "#v-quiz").prepend($(".filters"));
+  if(t === "pays") renderFilters();
+  window.scrollTo(0, 0);
+}
+$("#bnav").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if(b) setTab(b.dataset.tab); });
+
+/* ---------- données ---------- */
+function setCountries(list, persist){
+  S.countries = sortByOrder(list);
+  S.loaded = true;
+  if(persist) save("qh-cache2", S.countries);
+  renderAll();
+}
+async function initData(){
+  const cached = load("qh-cache2", null);
+  if(cached && cached.length){ migrateOrder(cached); setCountries(cached, false); }
+  if(STANDALONE){
+    try{
+      const r = await fetch("pays.json", { cache: "no-cache" });
+      if(!r.ok) throw new Error(r.status);
+      setCountries(await r.json(), true);
+    }catch(e){ if(!S.loaded){ S.loaded = true; renderAll(); } }
+    return;
+  }
+  let db = null;
+  try{ db = window.claude && await window.claude.use("db"); }catch(e){ db = null; }
+  S.db = db;
+  if(!db){ if(!S.loaded){ S.loaded = true; renderAll(); } return; }
+  const timer = setTimeout(() => { if(!S.countries.length){ S.loaded = true; renderAll(); } }, 10000);
+  db.collection("countries").onSnapshot(snap => {
+    clearTimeout(timer);
+    setCountries(snap.docs.map(d => ({ id: d.id, ...d.data() })), !snap.docs.some(d => d.metadata && d.metadata.fromCache));
+  }, () => { clearTimeout(timer); S.loaded = true; renderAll(); });
+}
+async function getSample(){
+  if(S.sample) return S.sample;
+  try{ S.sample = window.claude && await window.claude.use("sample"); }catch(e){ S.sample = null; }
+  return S.sample;
+}
+
+/* ---------- fond de carte ---------- */
+const WORLD = { feats: null, state: "loading" };
+function decodeWorld(json){
+  const scale = json.UTF8Scale || 1024;
+  const dec = (str, off) => {
+    let px = off[0], py = off[1]; const out = [];
+    for(let i = 0; i < str.length; i += 2){
+      let x = str.charCodeAt(i) - 64, y = str.charCodeAt(i+1) - 64;
+      x = (x >> 1) ^ (-(x & 1)); y = (y >> 1) ^ (-(y & 1));
+      x += px; y += py; px = x; py = y;
+      out.push([x/scale, y/scale]);
+    }
+    return out;
+  };
+  const feats = [];
+  for(const f of json.features || []){
+    const g = f.geometry; if(!g) continue;
+    let polys, offs;
+    if(g.type === "Polygon"){ polys = [g.coordinates]; offs = [g.encodeOffsets]; }
+    else if(g.type === "MultiPolygon"){ polys = g.coordinates; offs = g.encodeOffsets; }
+    else continue;
+    polys = polys.map((poly, pi) => poly.map((ring, ri) => typeof ring === "string" ? dec(ring, offs[pi][ri]) : ring));
+    let x0 = 180, x1 = -180, y0 = 90, y1 = -90;
+    for(const poly of polys) for(const ring of poly) for(const [x,y] of ring){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+    feats.push({ name: (f.properties && f.properties.name) || "", key: norm((f.properties && f.properties.name) || ""), polys, bb:[x0,y0,x1,y1] });
+  }
+  return feats;
+}
+function norm(s){ return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z]/g,""); }
+const ALIAS = { kyrgyzstan:["kyrgyzrepublic","kirghizistan"], unitedstates:["unitedstatesofamerica","usa"], vietnam:["vietnam","vietnam"], china:["china","peoplesrepublicofchina"], laos:["laopdr","lao"], southkorea:["korea","republicofkorea"], northkorea:["dempreprkorea","democraticpeoplesrepublicofkorea"], russia:["russianfederation"], iran:["iranislamicrepublicof"] };
+function matchKey(en){
+  const k = norm(en); const keys = new Set([k, ...(ALIAS[k]||[])]);
+  return f => keys.has(f.key);
+}
+function loadWorld(){
+  const srcs = ["https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js", "https://unpkg.com/echarts@4.9.0/map/js/world.js"];
+  let raw = null;
+  if(!window.echarts) window.echarts = { registerMap(name, json){ if(name === "world") raw = json; } };
+  const tryNext = i => {
+    if(i >= srcs.length){ WORLD.state = "failed"; renderMaps(); return; }
+    const s = document.createElement("script");
+    s.src = srcs[i]; s.async = true;
+    s.onload = () => {
+      if(!raw){ tryNext(i+1); return; }
+      try{ WORLD.feats = decodeWorld(raw); WORLD.state = "ok"; }catch(e){ WORLD.state = "failed"; }
+      renderMaps();
+    };
+    s.onerror = () => tryNext(i+1);
+    document.head.appendChild(s);
+  };
+  tryNext(0);
+  setTimeout(() => { if(WORLD.state === "loading"){ WORLD.state = "failed"; renderMaps(); } }, 15000);
+}
+
+/* projection équirectangulaire corrigée à la latitude moyenne */
+function project(points, W, H, pad, minSpanX, minSpanY){
+  const lats = points.map(p => p.lat), lons = points.map(p => p.lon);
+  const minLa = Math.min(...lats), maxLa = Math.max(...lats), minLo = Math.min(...lons), maxLo = Math.max(...lons);
+  const cy = (minLa+maxLa)/2, cx = (minLo+maxLo)/2;
+  const k = Math.cos(cy * Math.PI/180);
+  const spanX = Math.max((maxLo-minLo)*k, minSpanX), spanY = Math.max(maxLa-minLa, minSpanY);
+  const s = Math.min((W-2*pad)/spanX, (H-2*pad)/spanY);
+  const f = (lat, lon) => [W/2 + (lon-cx)*k*s, H/2 - (lat-cy)*s];
+  const view = [cx - (W/2)/(k*s), cy - (H/2)/s, cx + (W/2)/(k*s), cy + (H/2)/s];
+  return { f, s, k, cx, cy, W, H, view };
+}
+function landSVG(P, visited, current){
+  if(!WORLD.feats) return "";
+  const [vx0, vy0, vx1, vy1] = P.view;
+  const isV = visited.map(matchKey), isC = current ? matchKey(current) : null;
+  let out = "";
+  for(const f of WORLD.feats){
+    const [x0,y0,x1,y1] = f.bb;
+    if(x1 < vx0 || x0 > vx1 || y1 < vy0 || y0 > vy1) continue;
+    let d = "";
+    for(const poly of f.polys) for(const ring of poly){
+      let lx = null, ly = null, seg = "";
+      for(const [lon, lat] of ring){
+        const [x, y] = P.f(lat, lon);
+        if(lx !== null && Math.abs(x-lx) < .7 && Math.abs(y-ly) < .7) continue;
+        seg += (seg ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+        lx = x; ly = y;
+      }
+      if(seg) d += seg + "Z";
+    }
+    if(!d) continue;
+    const cls = isC && isC(f) ? "land current" : isV.some(m => m(f)) ? "land visited" : "land";
+    out += `<path class="${cls}" d="${d}"><title>${esc(f.name)}</title></path>`;
+  }
+  return out;
+}
+function gratSVG(P, step){
+  if(WORLD.feats) return "";
+  const [vx0, vy0, vx1, vy1] = P.view; let out = "";
+  for(let lo = Math.ceil(vx0/step)*step; lo <= vx1; lo += step){ const [x] = P.f(P.cy, lo); out += `<line class="grat" x1="${x.toFixed(1)}" y1="0" x2="${x.toFixed(1)}" y2="${P.H}"/>`; }
+  for(let la = Math.ceil(vy0/step)*step; la <= vy1; la += step){ const [,y] = P.f(la, P.cx); out += `<line class="grat" x1="0" y1="${y.toFixed(1)}" x2="${P.W}" y2="${y.toFixed(1)}"/>`; }
+  return out;
+}
+function routeSVG(){
+  const cs = doneC().filter(c => c.cap && isFinite(c.cap.lat));
+  if(!cs.length) return "";
+  const W = 400, H = 250, P = project(cs.map(c => c.cap), W, H, 30, 12, 8);
+  const pts = cs.map(c => P.f(c.cap.lat, c.cap.lon));
+  const d = pts.map((p,i) => (i?"L":"M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  let g = "";
+  cs.forEach((c,i) => {
+    const [x,y] = pts[i];
+    g += `<circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8.5"/>
+      <text class="num" x="${x.toFixed(1)}" y="${(y+3.4).toFixed(1)}" text-anchor="middle">${i+1}</text>
+      <circle class="hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" data-country="${esc(c.id)}"><title>${esc(c.name)}</title></circle>`;
+  });
+  return `<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Itinéraire de ${esc(cs[0].name)} à ${esc(cs[cs.length-1].name)}">
+    ${landSVG(P, cs.map(c => c.en || c.name), null)}${gratSVG(P, 10)}<path class="path" d="${d}"/>${g}</svg>`;
+}
+function miniMapSVG(q, c){
+  const W = 400, H = 240;
+  const pts = [q.p]; if(c && c.cap) pts.push(c.cap);
+  const P = project(pts, W, H, 44, 9, 6);
+  let g = "";
+  S.countries.forEach(x => {
+    if(!x.cap) return; const [cx, cy] = P.f(x.cap.lat, x.cap.lon);
+    if(cx < 8 || cx > W-8 || cy < 8 || cy > H-8) return;
+    g += `<circle class="cap" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="2.6"/><text class="lab" x="${(cx+5).toFixed(1)}" y="${(cy-5).toFixed(1)}">${esc(x.cap.n)}</text>`;
+  });
+  const [px, py] = P.f(q.p.lat, q.p.lon);
+  g += `<circle class="pin" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="8.5"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.8" fill="var(--surface)"/>`;
+  return `<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Situation de ${esc(q.p.n)}">${landSVG(P, S.countries.map(x => x.en || x.name), c?.en || c?.name)}${gratSVG(P, 5)}${g}</svg>`;
+}
+function renderMaps(){
+  const r = $("#route-map"); if(r) r.innerHTML = routeSVG();
+  const m = $("#mini-map"); if(m && m.dataset.q){ const q = allQ().find(x => x.id === m.dataset.q); if(q) m.innerHTML = miniMapSVG(q, byId(q.cid)); }
+}
+
+/* ---------- en-tête ---------- */
+function renderTop(){
+  if(!S.loaded) return;
+  const n = doneC().length, soon = soonC().length, qs = doneQ(), ct = counts(qs), st = statOf(qs);
+  $("#h-eyebrow").textContent = !n ? "Carnet de route" : S.tab === "frises" ? "Les grandes dates de chaque pays" : `${n} pays traversés${soon ? ` · ${soon} à venir` : ""}`;
+  if(!n || S.tab !== "prog"){ $("#strip").innerHTML = ""; return; }
+  const w = v => ct.n ? (v / ct.n * 100).toFixed(2) : 0;
+  const bars = [["s1", ct.acq], ["s2", ct.enc], ["s4", ct.nw]].filter(x => x[1] > 0).map(([k,v]) => `<i class="${k}" style="flex:${w(v)}"></i>`).join("");
+  const mast = c => { const k = counts(qsOf(c)); return { c, k, p: k.n ? Math.round(k.learned / k.n * 100) : 0, sc: k.n ? (k.acq + k.enc * 0.5) / k.n : 0 }; };
+  const best = doneC().map(mast).filter(x => x.k.learned).sort((a,b) => b.sc - a.sc)[0];
+  $("#strip").innerHTML = `
+    <div class="big">
+      <span class="lb">Questions acquises</span>
+      <span class="n">${ct.acq}</span>
+      <span class="sb">sur ${pl(ct.n, "question")} · ${n} pays traversés</span>
+      <div class="stk" aria-hidden="true">${bars}</div>
+      <div class="lg"><span>Acquises ${ct.acq}</span><span style="--c:#2a9d8f">En cours ${ct.enc}</span><span style="--c:#c4cad3">À découvrir ${ct.nw}</span></div>
+    </div>
+    <div class="w3">
+      <div><b>${st.rate === null ? "–" : st.rate + " %"}</b><span>de bonnes réponses au total</span></div>
+      <div><b>${S.streak.best}</b><span>bonnes réponses d'affilée, ton record</span></div>
+      <div><b>${best ? best.p + " %" : "–"}</b><span>${best ? `${esc(best.c.flag||"")} ${esc(best.c.name)}, le pays le mieux maîtrisé` : "pays le mieux maîtrisé"}</span></div>
+    </div>`;
+}
+
+/* ---------- mes pays ---------- */
+const LV = { acq: "Acquise", enc: "En cours", new: "À découvrir" };
+function renderPaysTab(){
+  const pool = filtered(), cur = S.quiz.country;
+  const item = q => { const lv = levelOf(q.id); return `<button data-act="detail" data-q="${esc(q.src || q.id)}"><span>${esc(q.q)}${q.dist != null ? `<small class="muted"> · ${Math.round(q.dist)} km</small>` : ""}</span><span class="lv ${lv}">${LV[lv]}</span></button>`; };
+  const group = (title, r, list) => list.length ? `<div class="pergroup"><h3>${esc(title)} ${r ? `<span class="r">${esc(r)}</span>` : ""}</h3><div class="qlist">${list.map(item).join("")}</div></div>` : "";
+  const byYear = (a,b) => (a.y??0) - (b.y??0) || (a.kind ? 1 : 0) - (b.kind ? 1 : 0);
+  const block = (c, qs) => {
+    const hist = qs.filter(q => q.th !== "geo").sort(byYear), geo = qs.filter(q => q.th === "geo");
+    const h = c ? (c.periods||[]).map(p => group(p.n, p.r, hist.filter(q => q.per === p.id))).join("") + group("Autres", "", hist.filter(q => !(c.periods||[]).some(p => p.id === q.per)))
+                : group("Histoire", "", hist);
+    const g = Object.entries(GEO_ST).map(([k, n]) => group(n, "", geo.filter(q => q.st === k))).join("");
+    return (hist.length && geo.length ? `<span class="eyebrow">Histoire</span>` : "") + h + (hist.length && geo.length ? `<span class="eyebrow" style="margin-top:12px">Géographie</span>` : "") + g;
+  };
+  let html;
+  if(!pool.length) html = `<p class="muted">${cur === "near" && !S.pos ? "Position en cours de recherche…" : "Aucune question avec ces filtres."}</p>`;
+  else if(cur === "near") html = group("Autour de moi", "", pool);
+  else if(cur === "liens") html = block(null, pool);
+  else if(cur !== "all") html = block(byId(cur), pool);
+  else html = S.countries.filter(c => pool.some(q => q.cid === c.id)).map(c => `<div class="stack" style="gap:4px"><h2 class="h2">${esc(c.flag||"")} ${esc(c.name)}</h2>${block(c, pool.filter(q => q.cid === c.id))}</div>`).join("");
+  $("#pays-body").innerHTML = `
+    <div class="stack" style="gap:18px">${html}</div>
+    <div class="card mapcard">
+      <header><h3>Mon itinéraire</h3><span class="muted small">Touche une étape</span></header>
+      <div id="route-map">${routeSVG()}</div>
+      ${WORLD.state === "failed" ? `<p class="legend">Le fond de carte n'a pas pu se charger. Vérifie ta connexion.</p>` : ""}
+    </div>`;
+}
+function openCountries(){ closeAllSheets(); setTab("pays"); }
+
+/* ---------- statistiques ---------- */
+function statOf(qs){
+  let ok = 0, ko = 0, seen = 0, solid = 0;
+  for(const q of qs){ const s = S.srs[q.id]; if(s){ seen++; ok += s.ok||0; ko += s.ko||0; if(levelOf(q.id) === "acq") solid++; } }
+  return { n: qs.length, seen, ok, ko, solid, rate: ok+ko ? Math.round(ok/(ok+ko)*100) : null };
+}
+function statRow(label, qs, act){
+  const st = statOf(qs), k = counts(qs);
+  return `<div class="srow">${act ? `<button ${act}>${label}</button>` : `<span>${label}</span>`}
+    <span class="v">${st.seen}/${st.n} vues${st.rate !== null ? ` · ${st.rate} %` : ""}</span>
+    <span class="bar"><i class="b1" style="width:${k.n ? k.learned/k.n*100 : 0}%"></i><i class="b2" style="width:${k.n ? k.due/k.n*100 : 0}%"></i></span></div>`;
+}
+function segBar(k){
+  const seg = (v, cls) => { if(!v) return ""; const p = Math.round(v / k.n * 100); return `<i class="${cls}" style="flex:${v}">${p >= 9 ? p + "%" : ""}</i>`; };
+  return `<span class="seg3" role="img" aria-label="${k.acq} acquises, ${k.enc} en cours, ${k.nw} à découvrir">${seg(k.acq, "a")}${seg(k.enc, "e")}${seg(k.nw, "n")}</span>`;
+}
+function renderProg(){
+  const qs = doneQ();
+  const legend = `<div class="lg2"><span><b class="a"></b>Acquises</span><span><b class="e"></b>En cours</span><span><b class="n"></b>À découvrir</span></div>`;
+  const row = (label, list, act) => `<button class="sr" ${act}><span class="sl">${label}</span>${segBar(counts(list))}</button>`;
+  const soon = soonC();
+  $("#prog-body").innerHTML = `
+    <div class="stack" style="gap:8px"><h2 class="h2">Par pays</h2>
+      <div class="card segcard">${legend}
+        ${doneC().map(c => row(`<span class="fl">${esc(c.flag||"")}</span>${esc(c.name)}`, qs.filter(q => q.cid === c.id), `data-act="quiz-country" data-country="${esc(c.id)}"`)).join("")}
+        ${soon.length ? `<div class="soonline">À venir · ${pl(soon.reduce((s, c) => s + qsOf(c).length, 0), "question")} prêtes<br><span>${soon.map(c => esc(c.flag||"")).join(" ")}</span></div>` : ""}
+      </div></div>
+    <div class="stack" style="gap:8px"><h2 class="h2">Par thème</h2>
+      <div class="card segcard">${legend}
+        ${row("Histoire", qs.filter(q => q.th !== "geo"), `data-act="quiz-theme" data-theme="hist"`)}
+        ${row("Géographie", qs.filter(q => q.th === "geo"), `data-act="quiz-theme" data-theme="geo"`)}
+        ${row("🔗 Liens entre pays", qs.filter(q => q.liens), `data-act="quiz-country" data-country="liens"`)}
+      </div></div>
+    <div class="stack" style="gap:8px"><h2 class="h2">Par époque</h2>
+      <div class="card segcard">${legend}
+        ${ERAS.map(e => row(esc(e.n), qs.filter(q => q.th !== "geo" && q.y != null && e.t(q.y)), `data-act="quiz-era" data-era="${e.id}"`)).join("")}
+      </div></div>
+    <p class="muted small">Une question devient « acquise » quand tu l'as réussie assez souvent pour qu'elle ne revienne pas avant 16 jours. Une question ratée revient le lendemain. Une question réussie revient de plus en plus tard : 1 jour, 3 jours, 1 semaine, 16 jours, 35 jours, puis 3 mois. Ta progression est enregistrée sur ce téléphone.</p>`;
+}
+
+/* ---------- quiz ---------- */
+function km(a, b){
+  const r = Math.PI/180, dLa = (b.lat-a.lat)*r, dLo = (b.lon-a.lon)*r;
+  const h = Math.sin(dLa/2)**2 + Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+function filtered(){
+  let qs = S.quiz.country === "near" ? allQ() : S.quiz.country === "all" ? doneQ() : S.quiz.country === "liens" ? doneQ().filter(q => q.liens) : allQ();
+  const { country, period, theme, st } = S.quiz;
+  if(theme === "hist") qs = qs.filter(q => q.th !== "geo");
+  else if(theme === "geo"){ qs = qs.filter(q => q.th === "geo"); if(st !== "all") qs = qs.filter(q => q.st === st); }
+  if(country === "near"){
+    if(!S.pos) return [];
+    const withP = qs.filter(q => q.p && isFinite(q.p.lat)).map(q => ({ ...q, dist: km(S.pos, q.p) })).sort((a,b) => a.dist - b.dist);
+    const close = withP.filter(q => q.dist <= 200);
+    return close.length >= 8 ? close : withP.slice(0, 12);
+  }
+  if(country !== "all" && country !== "liens") qs = qs.filter(q => q.cid === country);
+  if(period !== "all"){
+    if(country === "all" || country === "liens"){ const e = ERAS.find(x => x.id === period); if(e) qs = qs.filter(q => q.y != null && q.th !== "geo" && e.t(q.y)); }
+    else qs = qs.filter(q => q.per === period);
+  }
+  return qs;
+}
+function renderFilters(){
+  const { country, period } = S.quiz;
+  $("#f-country").innerHTML = `<button class="chip" data-fc="all" aria-pressed="${country==="all"}">Tous les pays</button><button class="chip" data-fc="near" aria-pressed="${country==="near"}">📍 Autour de moi</button><button class="chip" data-fc="liens" aria-pressed="${country==="liens"}">🔗 Liens entre pays</button>` +
+    doneC().map(c => `<button class="chip" data-fc="${esc(c.id)}" aria-pressed="${country===c.id}">${esc(c.flag||"")} ${esc(c.name)}</button>`).join("") +
+    (soonC().length ? `<span class="sep">À venir</span>` + soonC().map(c => `<button class="chip soon" data-fc="${esc(c.id)}" aria-pressed="${country===c.id}">${esc(c.flag||"")} ${esc(c.name)}</button>`).join("") : "");
+  const c = byId(country);
+  $("#f-theme").innerHTML = [["all","Tout"],["hist","Histoire"],["geo","Géographie"]].map(([k,n]) => `<button type="button" class="chip" data-fth="${k}" aria-pressed="${S.quiz.theme===k}">${n}</button>`).join("");
+  if(S.quiz.theme === "geo"){
+    $("#f-period").innerHTML = `<button class="chip" data-fst="all" aria-pressed="${S.quiz.st==="all"}">Tous les thèmes</button>` +
+      Object.entries(GEO_ST).map(([k,n]) => `<button class="chip" data-fst="${k}" aria-pressed="${S.quiz.st===k}">${n}</button>`).join("");
+  } else {
+  const pers = c ? (c.periods||[]).map(p => ({ id:p.id, n:p.n, r:p.r })) : ERAS.map(e => ({ id:e.id, n:e.n }));
+  $("#f-period").innerHTML = `<button class="chip" data-fp="all" aria-pressed="${period==="all"}">Toutes les périodes</button>` +
+    pers.map(p => `<button class="chip" data-fp="${esc(p.id)}" aria-pressed="${period===p.id}">${esc(p.n)}${p.r ? `<small>${esc(p.r)}</small>` : ""}</button>`).join("");
+  }
+  $("#f-period").hidden = country === "near";
+  const pool = filtered(), k = counts(pool);
+  if(country === "near" && !S.pos){ $("#f-info").textContent = "Position en cours de recherche…"; if(S.tab === "pays") renderPaysTab(); return; }
+  const far = country === "near" && pool.length ? ` · lieux à moins de ${Math.max(1, Math.round(pool[pool.length-1].dist))} km` : "";
+  $("#f-info").textContent = `${k.acq} acquise${k.acq > 1 ? "s" : ""} · ${k.enc} en cours · ${k.nw} à découvrir${far}`;
+  if(S.tab === "pays") renderPaysTab();
+}
+false && document.body.addEventListener("click", e => {
+  const b = e.target.closest("[data-ft]"); if(!b) return;
+  S.quiz.type = b.dataset.ft; S.quiz.seq = 0; S.quiz.ahead = false; resetSession(); renderFilters(); nextQuestion();
+});
+function locate(){
+  return new Promise((res, rej) => {
+    if(!navigator.geolocation) return rej({ code: 0 });
+    navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lon: p.coords.longitude }), rej, { enableHighAccuracy: false, timeout: 15000, maximumAge: 10*MIN });
+  });
+}
+async function goNear(){
+  S.quiz.country = "near"; S.quiz.period = "all"; S.quiz.ahead = false; resetSession(); renderFilters();
+  $("#quiz-body").innerHTML = `<div class="notice">Recherche de ta position… Autorise la localisation si ton téléphone te le demande.</div>`;
+  try{ S.pos = await locate(); renderFilters(); nextQuestion(); }
+  catch(err){
+    S.pos = null;
+    const msg = err && err.code === 1
+      ? "La localisation est refusée. Pour l'autoriser : Réglages de l'iPhone → Confidentialité et sécurité → Service de localisation → Sites Safari (ou ton appli « Histoire ») → « Lorsque l'app est active ». Puis touche à nouveau « Autour de moi »."
+      : "Impossible de trouver ta position pour l'instant. Vérifie que la localisation est activée et réessaie.";
+    $("#f-info").textContent = "";
+    $("#quiz-body").innerHTML = `<div class="notice">${esc(msg)}</div>`;
+  }
+}
+$("#f-country").addEventListener("click", e => {
+  const b = e.target.closest("[data-fc]"); if(!b) return;
+  if(b.dataset.fc === "near"){ goNear(); return; }
+  S.quiz.country = b.dataset.fc; S.quiz.period = "all"; S.quiz.ahead = false; resetSession(); renderFilters(); nextQuestion();
+});
+$("#f-theme").addEventListener("click", e => {
+  const b = e.target.closest("[data-fth]"); if(!b) return;
+  S.quiz.theme = b.dataset.fth; save("qh-theme", S.quiz.theme); S.quiz.period = "all"; S.quiz.st = "all"; S.quiz.ahead = false; resetSession(); renderFilters(); nextQuestion();
+});
+$("#f-period").addEventListener("click", e => {
+  const g = e.target.closest("[data-fst]");
+  if(g){ S.quiz.st = g.dataset.fst; S.quiz.ahead = false; resetSession(); renderFilters(); nextQuestion(); return; }
+  const b = e.target.closest("[data-fp]"); if(!b) return;
+  S.quiz.period = b.dataset.fp; S.quiz.ahead = false; resetSession(); renderFilters(); nextQuestion();
+});
+function resetSession(){ S.quiz.score = 0; S.quiz.total = 0; S.quiz.recent = []; }
+const shuffle = a => { for(let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+function pickQuestion(){
+  const pool = filtered(); if(!pool.length) return { q: null, empty: true };
+  const now = Date.now(), sess = S.quiz.sess || (S.quiz.sess = new Set());
+  const base = q => q.src || q.id;
+  /* Une question et sa version « En quelle année ? » ne tombent jamais dans la même partie. */
+  const avail = pool.filter(q => !sess.has(base(q)));
+  const due = shuffle(avail.filter(q => srsState(q.id, now) === "due")).sort((a,b) => (S.srs[b.id].lastKo ? 1 : 0) - (S.srs[a.id].lastKo ? 1 : 0));
+  const nw = shuffle(avail.filter(q => srsState(q.id, now) === "new"));
+  /* Une révision, une nouvelle question, en alternance. */
+  S.quiz.seq = (S.quiz.seq || 0) + 1;
+  const wantDue = S.quiz.seq % 2 === 1;
+  if(due.length && (wantDue || !nw.length)) return { q: due[0], why: "due" };
+  if(nw.length) return { q: nw[0], why: "new" };
+  if(S.quiz.ahead){
+    const later = avail.filter(q => srsState(q.id, now) === "later").sort((a,b) => S.srs[a.id].due - S.srs[b.id].due);
+    if(later.length) return { q: later[0], why: "ahead" };
+  }
+  return { q: null, done: true };
+}
+let doneTimer = null;
+function nextQuestion(){
+  S.quiz.type = "q";
+  const t = S.quiz.type;
+  if(t === "q") return nextSRS();
+  if(t === "mix"){
+    S.quiz.seq++;
+    if(S.quiz.seq % 3 === 0 && nextExercise(randomKind())) return;
+    const r = pickQuestion();
+    if(r.q || r.empty) return nextSRS(r);
+    if(nextExercise(randomKind(), true)) return;
+    return nextSRS(r);
+  }
+  if(!nextExercise(t)){ S.quiz.ex = null; S.quiz.cur = null; S.quiz.done = false; $("#quiz-body").innerHTML = `<div class="notice">Pas assez de dates ou de lieux dans cette sélection pour cet exercice. Choisis une sélection plus large.</div>`; }
+}
+function nextSRS(pre){
+  S.quiz.ex = null;
+  const r = pre || pickQuestion();
+  S.quiz.cur = r.q; S.quiz.why = r.why; S.quiz.done = !!r.done; S.quiz.answered = null; S.quiz.nextIn = null;
+  S.quiz.order = !r.q ? null : r.q.kind === "year" ? r.q.c.map((_,i) => i).sort((x,y) => (parseYear(r.q.c[x])?.y ?? 0) - (parseYear(r.q.c[y])?.y ?? 0)) : shuffle(r.q.c.map((_,i) => i));
+  if(r.q){ S.quiz.recent.push(r.q.id); if(S.quiz.recent.length > 8) S.quiz.recent.shift(); (S.quiz.sess || (S.quiz.sess = new Set())).add(r.q.src || r.q.id); }
+  clearTimeout(doneTimer);
+  if(r.done){
+    const next = filtered().map(q => S.srs[q.id]?.due).filter(Boolean).sort((a,b) => a-b)[0];
+    if(next && next - Date.now() < 30*MIN) doneTimer = setTimeout(() => { if(S.quiz.done && !S.quiz.ex) nextQuestion(); }, next - Date.now() + 500);
+  }
+  renderQuiz();
+}
+function selLabel(){
+  if(S.quiz.country === "near") return "📍 Autour de moi";
+  if(S.quiz.country === "liens") return "🔗 Liens entre pays";
+  const c = byId(S.quiz.country);
+  const per = c ? (c.periods||[]).find(p => p.id === S.quiz.period) : ERAS.find(e => e.id === S.quiz.period);
+  if(c) return `${c.flag||""} ${c.name}${per ? " · " + per.n : ""}`;
+  return per ? `tout le voyage · ${per.n}` : "tout le voyage";
+}
+function renderDone(box){
+  const pool = filtered(), now = Date.now();
+  const st = statOf(pool);
+  const lastOk = pool.filter(q => S.srs[q.id] && !S.srs[q.id].lastKo).length;
+  const next = pool.map(q => S.srs[q.id]?.due).filter(Boolean).sort((a,b) => a-b)[0];
+  const c = byId(S.quiz.country);
+  let others = [];
+  if(c){
+    others = (c.periods||[]).filter(p => p.id !== S.quiz.period).map(p => ({ p, k: counts(qsOf(c).filter(q => q.per === p.id)) }))
+      .filter(x => x.k.due + x.k.nw > 0).map(x => `<button class="chip" data-act="quiz-period" data-country="${esc(c.id)}" data-period="${esc(x.p.id)}">${esc(x.p.n)}<small>${x.k.due + x.k.nw}</small></button>`);
+  }
+  if(!others.length){
+    others = doneC().filter(x => x.id !== S.quiz.country).map(x => ({ x, k: counts(qsOf(x)) }))
+      .filter(o => o.k.due + o.k.nw > 0).map(o => `<button class="chip" data-act="quiz-country" data-country="${esc(o.x.id)}">${esc(o.x.flag||"")} ${esc(o.x.name)}<small>${o.k.due + o.k.nw}</small></button>`);
+  }
+  box.innerHTML = `<div class="card done" role="status">
+    <span class="eyebrow">${esc(selLabel())}</span>
+    <p class="big">Plus de question à te poser ici pour le moment.</p>
+    <p>${pl(pool.length, "question")} vue${pool.length > 1 ? "s" : ""}, dont ${lastOk} réussie${lastOk > 1 ? "s" : ""} la dernière fois${st.rate !== null ? ` (${st.rate} % de bonnes réponses au total)` : ""}.</p>
+    ${next ? `<p class="muted">Prochaine révision ici ${esc(inWords(next - now))}. </p>` : ""}
+    ${others.length ? `<span class="eyebrow" style="margin-top:4px">Encore des questions à faire</span><div class="chips">${others.join("")}</div>` : `<p>Plus rien à revoir ailleurs non plus. Reviens plus tard !</p>`}
+    <button class="btn ghost" data-act="ahead">Réviser quand même cette sélection en avance</button>
+  </div>`;
+}
+function renderQuiz(){
+  const box = $("#quiz-body"), q = S.quiz.cur;
+  if(!S.loaded){ box.innerHTML = `<div class="skeleton"></div>`; return; }
+  if(!S.countries.length){ box.innerHTML = `<div class="notice">${S.db ? "Ton carnet est vide pour l'instant. Ajoute le premier pays que tu traverses." : (STANDALONE ? "Les questions n'ont pas pu se charger. Vérifie ta connexion internet et rouvre l'appli." : "Ouvre cette page en étant connecté à Claude pour charger tes pays et tes questions.")}</div>${S.db ? `<button class="btn primary" style="margin-top:12px" data-act="add-country">Ajouter un pays</button>` : ""}`; return; }
+  if(S.quiz.ex){ renderExercise(box); return; }
+  if(S.quiz.done){ renderDone(box); return; }
+  if(!q){ box.innerHTML = `<div class="notice">Aucune question dans cette sélection.</div>`; return; }
+  const c = byId(q.cid), per = periodOf(c, q), a = S.quiz.answered;
+  const order = S.quiz.order && S.quiz.order.length === q.c.length ? S.quiz.order : q.c.map((_,i) => i);
+  const choices = order.map((i, pos) => {
+    let cls = ""; if(a !== null){ if(i === q.a) cls = "ok"; else if(i === a) cls = "ko"; }
+    return `<button class="choice ${cls}" data-choice="${i}" ${a!==null?"disabled":""}><span class="k">${L[pos]}</span><span>${esc(q.c[i])}</span></button>`;
+  }).join("");
+  const good = a === q.a;
+  const why = S.quiz.why === "new" ? `<span class="tag new">Nouvelle</span>` : S.quiz.why === "ahead" ? `<span class="tag">En avance</span>` : `<span class="tag">Révision</span>`;
+  box.innerHTML = `<div class="card qcard">
+    <div class="qmeta"><span>${q.liens ? `🔗 ${q.liens.map(id => esc(byId(id)?.flag||"")).join(" ")} · Liens entre pays` : `${esc(c?.flag||"")} ${esc(c?.name||"")}${q.th === "geo" ? " · Géo · " + esc(GEO_ST[q.st]||"") : per ? " · " + esc(per.n) : ""}`}${q.dist != null ? ` · <span class="near">à ${Math.round(q.dist)} km</span>` : ""}</span></div>
+    <div class="row" style="gap:6px">${why}</div>
+    <p class="qtext">${esc(q.q)}</p>
+    <div class="choices">${choices}</div>
+    ${a !== null ? `
+      <div class="verdict ${good?"ok":"ko"}" role="status"><strong>${good ? "Bonne réponse" : "Réponse : " + esc(q.c[q.a])}</strong><p>${esc(q.e)}</p>
+        <p class="next">Cette question reviendra ${esc(S.quiz.nextIn || "")}.${S.flags[q.id] ? ` <span class="flagged">· Signalée</span>` : ` <button class="linkbtn" data-act="flag" data-q="${esc(q.id)}">Signaler</button>`}</p></div>
+      <div class="row"><button class="btn grow" data-act="detail" data-q="${esc(q.src || q.id)}">En savoir plus</button>
+      <button class="btn primary grow" data-act="next">Question suivante</button></div>` : ""}
+  </div>`;
+}
+$("#quiz-body").addEventListener("click", e => {
+  if(S.quiz.ex && exClick(e)) return;
+  const ch = e.target.closest("[data-choice]");
+  if(ch && S.quiz.answered === null){
+    const i = +ch.dataset.choice, q = S.quiz.cur;
+    S.quiz.answered = i; S.quiz.total++; if(i === q.a) S.quiz.score++;
+    const s = review(q.id, i === q.a);
+    S.quiz.nextIn = inWords(s.due - Date.now());
+    renderQuiz(); renderFilters(); renderTop();
+  }
+});
+
+/* ---------- dates repères ---------- */
+const ROMAN = { I:1, V:5, X:10, L:50, C:100 };
+function roman(r){ let t = 0; for(let i = 0; i < r.length; i++){ const v = ROMAN[r[i]], n = ROMAN[r[i+1]]; t += n > v ? -v : v; } return t; }
+function parseYear(str){
+  const s = String(str), neg = /av\.\s*J\.-C\./.test(s);
+  const exactRe = /^(?:\d{1,2}(?:er)?\s+)?(?:[A-Za-zéûÉÛ]+\s+)?(\d{1,4})(?:\s+av\.\s*J\.-C\.)?$/;
+  const m = s.trim().match(exactRe);
+  if(m) return { y: neg ? -+m[1] : +m[1], exact: true };
+  const d = s.match(/(\d{1,4})/);
+  if(d) return { y: neg ? -+d[1] : +d[1], exact: false };
+  const r = s.match(/\b([IVXLC]+)e\s+s/);
+  if(r){ const c = (roman(r[1]) - 1) * 100 + 50; return { y: neg ? -c : c, exact: false }; }
+  return null;
+}
+function subjectOf(q){
+  let sub = String(q.w || "").replace(/\s*\([^)]*\)/g, "").trim();
+  if(!sub || /\d{3,4}/.test(sub)) sub = q.p?.n || "";
+  return sub;
+}
+function eventsOf(qs){
+  const seen = new Set(), out = [];
+  for(const q of qs){
+    for(const [ys, label, minor] of (q.dt || [])){
+      const py = parseYear(ys); if(!py) continue;
+      const key = py.y + "|" + label.toLowerCase(); if(seen.has(key)) continue; seen.add(key);
+      const c = byId(q.cid);
+      const ctx = c ? `${c.flag || ""} ${c.name}`.trim() : "";
+      out.push({ y: py.y, exact: py.exact, ys, label, ctx, minor: !!minor, q, qid: q.id, cid: q.cid, per: q.per });
+    }
+  }
+  return out;
+}
+const evText = (ev, withCountry) => esc(ev.label) + (withCountry && ev.ctx ? `<small>${esc(ev.ctx)}</small>` : "");
+const keyEvents = qs => eventsOf(qs).filter(ev => !ev.minor);
+
+/* ---------- exercices ---------- */
+const KINDS = { order: "Remettre dans l'ordre", year: "Quelle année ?", map: "Situer sur la carte" };
+const randomKind = () => ["order","year","map"][Math.floor(Math.random()*3)];
+function nextExercise(kind, fromMix){
+  const pool = filtered(); if(!pool.length) return false;
+  const make = { order: makeOrder, year: makeYear, map: makeMap }[kind];
+  let ex = null;
+  for(let i = 0; i < 6 && !ex; i++) ex = make(pool);
+  if(!ex){ for(const k of shuffle(Object.keys(KINDS))){ if(k !== kind && S.quiz.type === "mix"){ ex = { order: makeOrder, year: makeYear, map: makeMap }[k](pool); if(ex) break; } } }
+  if(!ex) return false;
+  ex.fromMix = !!fromMix;
+  S.quiz.ex = ex; S.quiz.cur = null; S.quiz.done = false;
+  renderQuiz();
+  return true;
+}
+function makeOrder(pool){
+  const evs = shuffle(keyEvents(pool));
+  const pick = [];
+  for(const ev of evs){
+    if(pick.every(p => Math.abs(p.y - ev.y) >= ((p.exact && ev.exact) ? 1 : 60))) pick.push(ev);
+    if(pick.length === 4) break;
+  }
+  if(pick.length < 4) return null;
+  return { kind: "order", items: pick, slots: [null,null,null,null], multi: new Set(pick.map(p => p.cid)).size > 1 };
+}
+function makeYear(pool){
+  const evs = keyEvents(pool);
+  const ok = shuffle(evs.filter(ev => ev.exact && Math.abs(ev.y) >= 100 && !ev.label.includes(String(Math.abs(ev.y)))));
+  const ev = ok[0]; if(!ev) return null;
+  const others = shuffle([...new Set(eventsOf(allQ().filter(q => q.cid === ev.cid)).filter(x => x.exact && x.y !== ev.y && Math.abs(x.y - ev.y) <= 120).map(x => x.y))]);
+  const ch = new Set([ev.y]);
+  for(const y of others){ if(ch.size >= 4) break; if([...ch].every(c => Math.abs(c - y) >= 2)) ch.add(y); }
+  for(const d of shuffle([-23,-11,-6,4,9,17,31,-40])){ if(ch.size >= 4) break; const y = ev.y + d; if([...ch].every(c => Math.abs(c - y) >= 2) && y <= new Date().getFullYear()) ch.add(y); }
+  if(ch.size < 4) return null;
+  return { kind: "year", ev, choices: [...ch].sort((a,b) => a-b), answered: null };
+}
+function placesOf(qs){
+  const seen = new Set(), out = [];
+  for(const q of qs){
+    if(!q.p || !isFinite(q.p.lat)) continue;
+    const key = q.p.lat.toFixed(2) + "," + q.p.lon.toFixed(2);
+    if(seen.has(key)) continue; seen.add(key);
+    out.push({ n: q.p.n, lat: q.p.lat, lon: q.p.lon, q, cid: q.cid });
+  }
+  return out;
+}
+function makeMap(pool){
+  const all = placesOf(allQ());
+  const target = shuffle(placesOf(pool))[0]; if(!target) return null;
+  const far = (a, b) => km(a, b) >= 40;
+  const cands = [target];
+  const same = shuffle(all.filter(p => p.cid === target.cid && p !== target && p.n !== target.n));
+  const near = all.filter(p => p.cid !== target.cid && km(p, target) < 1500).sort((a,b) => km(a,target) - km(b,target));
+  for(const p of [...same, ...near]){ if(cands.length >= 4) break; if(cands.every(c => far(c, p))) cands.push(p); }
+  if(cands.length < 4) return null;
+  return { kind: "map", target, cands: shuffle(cands), answered: null };
+}
+function exMeta(ex){
+  const c = byId(ex.kind === "map" ? ex.target.cid : ex.kind === "year" ? ex.ev.cid : (ex.items[0] && ex.items[0].cid));
+  const sameCountry = ex.kind !== "order" || ex.items.every(i => i.cid === ex.items[0].cid);
+  return `<div class="qmeta"><span>${sameCountry && c ? `${esc(c.flag||"")} ${esc(c.name)}` : "Plusieurs pays"}</span></div>
+    <div><span class="tag ex">Exercice · ${KINDS[ex.kind]}</span></div>`;
+}
+function exDone(good, extra){
+  const ex = S.quiz.ex;
+  S.quiz.total++; if(good) S.quiz.score++;
+  const st = S.exStats[ex.kind] || { ok: 0, ko: 0 }; good ? st.ok++ : st.ko++; S.exStats[ex.kind] = st; save("qh-ex", S.exStats);
+  ex.result = { good, extra };
+}
+function exFooter(ex){
+  if(!ex.result) return "";
+  const qid = ex.kind === "map" ? ex.target.q.id : ex.kind === "year" ? ex.ev.qid : null;
+  return `<div class="verdict ${ex.result.good ? "ok" : "ko"}" role="status"><strong>${ex.result.good ? "Bravo !" : "Pas tout à fait"}</strong>${ex.result.extra ? `<p>${ex.result.extra}</p>` : ""}</div>
+    <div class="row">${qid ? `<button class="btn grow" data-act="detail" data-q="${esc(qid)}">En savoir plus</button>` : ""}<button class="btn primary grow" data-act="next">Suivant</button></div>`;
+}
+function renderExercise(box){
+  const ex = S.quiz.ex;
+  let body = "";
+  if(ex.kind === "order"){
+    const done = !!ex.result;
+    const sorted = ex.items.slice().sort((a,b) => a.y - b.y);
+    const ord = s => ["1er","2e","3e","4e"][s];
+    const filled = ex.slots.filter(x => x !== null).length;
+    const pool = ex.items.map((_, i) => i).filter(i => !ex.slots.includes(i));
+    body = `<p class="qtext">Remets ces événements dans l'ordre chronologique.</p>
+      <p class="muted small">${done ? "En vert les événements bien placés, en rouge ceux à déplacer." : "Touche les événements du plus ancien au plus récent. Touche une case remplie pour la vider."}</p>
+      <div class="ord">${ex.slots.map((i, pos) => {
+        if(done){
+          const ev = ex.items[i], right = sorted.indexOf(ev), ok = right === pos;
+          return `<div class="it ${ok ? "ok" : "ko"}"><span class="pos">${ok ? "✓" : "✗"}</span><span>${evText(ev, ex.multi)}${ok ? "" : `<span class="fix">Devrait être ${ord(right)}</span>`}</span><span class="yr">${esc(ev.ys)}</span></div>`;
+        }
+        return i === null
+          ? `<button class="slot" data-ex-slot="${pos}" disabled><span class="pos">${pos + 1}</span><span>${pos === 0 ? "Touche le plus ancien…" : pos === ex.slots.indexOf(null) ? "Touche le suivant…" : pos === 3 ? "Plus récent" : ""}</span><span></span></button>`
+          : `<button class="slot full" data-ex-slot="${pos}" aria-label="Retirer de la case ${pos + 1}"><span class="pos">${pos + 1}</span><span>${evText(ex.items[i], ex.multi)}</span><span class="x">✕</span></button>`;
+      }).join("")}</div>
+      ${!done && pool.length ? `<span class="eyebrow">À placer</span><div class="pool">${pool.map(i => `<button data-ex-pick="${i}">${evText(ex.items[i], ex.multi)}</button>`).join("")}</div>` : ""}
+      ${done && !ex.result.good ? `<p class="small"><b>Bon ordre :</b> ${sorted.map(ev => esc(ev.ys)).join(" → ")}</p>` : ""}
+      ${!done ? `<button class="btn primary" data-ex-check ${filled < 4 ? "disabled" : ""}>Valider</button>` : ""}`;
+  } else if(ex.kind === "year"){
+    const a = ex.answered;
+    body = `<p class="qtext">En quelle année ?</p>
+      <div class="card" style="background:var(--surface2);border:0"><p style="font-weight:600">${esc(ex.ev.label)}</p><p class="muted small">${esc(ex.ev.ctx)}</p></div>
+      <div class="choices">${ex.choices.map((y, i) => {
+        let cls = ""; if(a !== null){ if(y === ex.ev.y) cls = "ok"; else if(y === a) cls = "ko"; }
+        return `<button class="choice ${cls}" data-ex-year="${y}" ${a !== null ? "disabled" : ""}><span class="k">${L[i]}</span><span>${y < 0 ? -y + " av. J.-C." : y}</span></button>`;
+      }).join("")}</div>`;
+  } else if(ex.kind === "map"){
+    const a = ex.answered;
+    body = `<p class="qtext">Où se trouve : ${esc(ex.target.n)} ?</p>
+      <div class="minimap">${exMapSVG(ex)}</div>
+      <div class="choices">${ex.cands.map((p, i) => {
+        let cls = ""; if(a !== null){ if(p === ex.target) cls = "ok"; else if(i === a) cls = "ko"; }
+        return `<button class="choice ${cls}" data-ex-pin="${i}" ${a !== null ? "disabled" : ""}><span class="k">${L[i]}</span><span>${a !== null ? esc(p.n) : "Point " + L[i]}</span></button>`;
+      }).join("")}</div>`;
+  }
+  box.innerHTML = `<div class="card qcard">${exMeta(ex)}${body}${exFooter(ex)}</div>`;
+}
+function exMapSVG(ex){
+  const W = 400, H = 260;
+  const P = project(ex.cands, W, H, 40, 5, 3.5);
+  let g = "";
+  ex.cands.forEach((p, i) => {
+    const [x, y] = P.f(p.lat, p.lon);
+    let cls = "xpin";
+    if(ex.answered !== null){ cls += p === ex.target ? " ok" : i === ex.answered ? " ko" : " dim"; }
+    g += `<circle class="${cls}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" data-ex-pin="${i}"></circle><text class="xlet" x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle">${L[i]}</text>`;
+    if(ex.answered !== null) g += `<text class="xname" x="${x.toFixed(1)}" y="${(y+26).toFixed(1)}" text-anchor="middle">${esc(p.n.split(",")[0])}</text>`;
+  });
+  return `<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Carte avec quatre points">${landSVG(P, [], null)}${gratSVG(P, 2)}${g}</svg>`;
+}
+function exClick(e){
+  const ex = S.quiz.ex; if(ex.result) return false;
+  const pk = e.target.closest("[data-ex-pick]");
+  if(pk){
+    const free = ex.slots.indexOf(null); if(free < 0) return true;
+    ex.slots[free] = +pk.dataset.exPick;
+    const left = ex.items.map((_, i) => i).filter(i => !ex.slots.includes(i));
+    if(left.length === 1) ex.slots[ex.slots.indexOf(null)] = left[0];
+    renderQuiz(); return true;
+  }
+  const sl = e.target.closest("[data-ex-slot]");
+  if(sl){ ex.slots[+sl.dataset.exSlot] = null; renderQuiz(); return true; }
+  if(e.target.closest("[data-ex-check]")){
+    const sorted = ex.items.slice().sort((a,b) => a.y - b.y);
+    if(ex.slots.includes(null)) return true;
+    const good = ex.slots.every((i, n) => ex.items[i] === sorted[n]);
+    const nOk = ex.slots.filter((i, n) => ex.items[i] === sorted[n]).length;
+    exDone(good, good ? "Ordre parfait." : nOk ? `${nOk} sur 4 bien placé${nOk > 1 ? "s" : ""}.` : "Aucun événement bien placé.");
+    renderQuiz(); return true;
+  }
+  const y = e.target.closest("[data-ex-year]");
+  if(y){ ex.answered = +y.dataset.exYear; const good = ex.answered === ex.ev.y; exDone(good, `${esc(ex.ev.label)} : ${esc(ex.ev.ys)}.`); renderQuiz(); return true; }
+  const pin = e.target.closest("[data-ex-pin]");
+  if(pin){ ex.answered = +pin.dataset.exPin; const good = ex.cands[ex.answered] === ex.target; const d = km(ex.cands[ex.answered], ex.target);
+    exDone(good, good ? "" : `Tu as choisi ${esc(ex.cands[ex.answered].n)}, à ${Math.round(d)} km de là.`); renderQuiz(); return true; }
+  return false;
+}
+
+/* ---------- frises ---------- */
+function renderFrisesTab(){
+  const row = c => `
+    <button class="country" data-act="frise" data-country="${esc(c.id)}"><span class="flag" aria-hidden="true">${esc(c.flag||"🏳️")}</span><span><span class="nm">${esc(c.name)}</span><br><span class="sub">${(n => `${n} date${n > 1 ? "s" : ""} clé${n > 1 ? "s" : ""}`)(friseEvents(c).length)}</span></span><span class="step">›</span></button>`;
+  $("#frises-body").innerHTML = `<div class="countries">${doneC().map(row).join("")}</div>` +
+    (soonC().length ? `<span class="eyebrow" style="margin-top:6px">À venir</span><div class="countries">${soonC().map(row).join("")}</div>` : "");
+}
+function openFrises(){ setTab("frises"); }
+function friseEvents(c, all){
+  const qs = (c.questions||[]).map(q => ({...q, cid:c.id}));
+  if(all) return eventsOf(qs).sort((a,b) => a.y - b.y);
+  // L'essentiel : un événement par question (celui le plus proche de son année), sans doublon,
+  // puis au plus 3 par période, répartis dans le temps.
+  const seen = new Set(), picked = [];
+  for(const q of qs){
+    const evs = eventsOf([q]).filter(e => !e.minor);
+    if(!evs.length) continue;
+    evs.sort((a,b) => Math.abs(a.y - (q.y ?? a.y)) - Math.abs(b.y - (q.y ?? b.y)));
+    const e = evs[0], k = e.label.toLowerCase();
+    if(seen.has(k)) continue; seen.add(k); picked.push(e);
+  }
+  const out = [];
+  for(const p of (c.periods||[])){
+    const list = picked.filter(e => e.per === p.id).sort((a,b) => a.y - b.y);
+    if(list.length <= 3) out.push(...list);
+    else [0,1,2].forEach(i => out.push(list[Math.round(i * (list.length - 1) / 2)]));
+  }
+  return out.sort((a,b) => a.y - b.y);
+}
+function openFrise(cid, all, replace){
+  const c = byId(cid); if(!c) return;
+  const evs = friseEvents(c, all), total = eventsOf((c.questions||[]).map(q => ({...q, cid:c.id}))).length;
+  const groups = (c.periods||[]).map((p, i) => ({ p, i, evs: evs.filter(e => e.per === p.id) })).filter(g => g.evs.length);
+  const pc = i => `--pc:var(--pc${(i % 6) + 1})`;
+  const html = `
+    <div class="fr-band" role="navigation" aria-label="Périodes">${groups.map(g => `<button style="${pc(g.i)}" data-fr-go="${esc(g.p.id)}" title="${esc(g.p.n)}" aria-label="${esc(g.p.n)}">${esc(g.p.r || g.p.n)}</button>`).join("")}</div>
+    <div class="frise">${groups.map(g => `
+      <section class="fr-per" id="fr-${esc(g.p.id)}" style="${pc(g.i)}">
+        <header><i></i><b>${esc(g.p.n)}</b><span>${esc(g.p.r||"")}</span></header>
+        ${g.evs.map(ev => `<button class="fr-ev" data-act="detail" data-q="${esc(ev.qid)}">
+          <span class="y${ev.ys.length > 7 ? " long" : ""}">${esc(ev.ys)}</span><span class="rail"></span>
+          <span class="card"><span class="th" data-th="${esc(ev.qid)}">${esc(String(ev.ys).replace(/[^0-9IVXLC]/g,"").slice(0,4))}</span><span class="t">${esc(ev.label)}</span></span>
+        </button>`).join("")}
+      </section>`).join("")}</div>
+    <button class="btn ghost sm fr-more" data-act="frise-${all ? "less" : "all"}" data-country="${esc(c.id)}">${all ? "Revenir à l'essentiel" : `Afficher toutes les dates (${total})`}</button>`;
+  openSheet(`${c.flag||""} ${c.name} · frise`, html, body => {
+    body.querySelector(".fr-band").addEventListener("click", e => { const b = e.target.closest("[data-fr-go]"); if(b) body.querySelector("#fr-" + CSS.escape(b.dataset.frGo)).scrollIntoView({ behavior: "smooth", block: "start" }); });
+    if(STANDALONE) fillThumbs(body);
+  }, { replace });
+}
+async function fillThumbs(body){
+  const slots = [...body.querySelectorAll("[data-th]")];
+  const qs = allQ();
+  let i = 0;
+  const worker = async () => {
+    while(i < slots.length){
+      const el = slots[i++], q = qs.find(x => x.id === el.dataset.th); if(!q) continue;
+      const r = await wikiFor(q);
+      if(r.info){
+        const img = new Image();
+        img.onload = () => { el.style.backgroundImage = `url("${r.info.src.replace(/"/g, "%22")}")`; el.textContent = ""; };
+        img.src = r.info.src;
+      }
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+}
+
+/* ---------- photos Wikipédia ---------- */
+const WIKI = load("qh-wiki2", {});
+const WAPI = "https://fr.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&prop=pageimages|info&piprop=thumbnail&pithumbsize=800&inprop=url&redirects=1";
+async function wikiGet(url){
+  const r = await fetch(url, { mode: "cors" });
+  if(!r.ok) throw new Error("HTTP " + r.status);
+  const j = await r.json();
+  const pages = (j.query && j.query.pages) || [];
+  const pg = (Array.isArray(pages) ? pages : Object.values(pages)).find(x => x && x.thumbnail);
+  return pg ? { src: pg.thumbnail.source, title: pg.title, url: pg.fullurl || "https://fr.wikipedia.org/wiki/" + encodeURIComponent(pg.title) } : null;
+}
+const byTitle = t => wikiGet(WAPI + "&titles=" + encodeURIComponent(t));
+const bySearch = t => wikiGet(WAPI + "&generator=search&gsrlimit=3&gsrsearch=" + encodeURIComponent(t));
+async function wikiFor(q){
+  const c = WIKI[q.id];
+  if(c && (c.info || Date.now() - c.at < 3*DAY)) return { info: c.info };
+  try{
+    let info = null;
+    if(q.w) info = await byTitle(q.w);
+    if(!info && q.p && q.p.n) info = await bySearch(q.p.n.split(",")[0]);
+    if(!info && q.w) info = await bySearch(q.w);
+    WIKI[q.id] = { info, at: Date.now() }; save("qh-wiki2", WIKI);
+    return { info };
+  }catch(e){ return { error: String(e && e.message || e) }; }
+}
+async function fillWiki(q){
+  if(!$("#wiki-box")) return;
+  const r = await wikiFor(q);
+  const box = $("#wiki-box");
+  if(!box || box.dataset.q !== q.id) return;
+  if(!r.info){
+    box.outerHTML = `<p class="muted small" id="wiki-box">${r.error ? (navigator.onLine === false ? "Photo indisponible hors connexion." : "La photo n'a pas pu être chargée (" + esc(r.error) + ").") : "Pas de photo trouvée sur Wikipédia pour cette fiche."}</p>`;
+    return;
+  }
+  const info = r.info;
+  box.outerHTML = `<figure class="wiki" id="wiki-box"><img class="ph" src="${esc(info.src)}" alt="${esc(info.title)}" onerror="this.replaceWith(Object.assign(document.createElement('p'),{className:'muted small',style:'padding:12px',textContent:'La photo n\'a pas pu s\'afficher.'}))"><figcaption>${esc(info.title)} · photo <a href="${esc(info.url)}" target="_blank" rel="noopener">Wikipédia</a></figcaption></figure>`;
+}
+
+/* ---------- feuilles ---------- */
+let sheetAbort = null;
+const sheetStack = [];
+function abortSheet(){ if(sheetAbort){ sheetAbort.abort(); sheetAbort = null; } }
+/* Une feuille ouverte depuis une autre feuille s'empile : en la fermant, on retrouve la précédente
+   à la même position. opts.replace remplace la feuille du dessus sans empiler. */
+function openSheet(title, html, onMount, opts = {}){
+  const cur = $("#sheet-root .sheet");
+  abortSheet();
+  if(cur){
+    if(opts.replace) cur.remove();
+    else { sheetStack.push({ el: cur, scroll: cur.querySelector(".body").scrollTop }); cur.remove(); }
+  }
+  const back = sheetStack.length > 0;
+  $("#sheet-root").insertAdjacentHTML("beforeend", `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="scrim" data-act="close"></div>
+    <div class="panel"><div class="bar-top"><h2 style="font-size:1.1rem;flex:1">${esc(title)}</h2><button class="close" data-act="close" aria-label="${back ? "Revenir à la page précédente" : "Fermer"}">✕</button></div>
+    <div class="body">${html}</div></div></div>`);
+  document.body.style.overflow = "hidden";
+  onMount && onMount($("#sheet-root .sheet .body"));
+}
+function closeSheet(){
+  abortSheet();
+  const cur = $("#sheet-root .sheet"); if(cur) cur.remove();
+  const prev = sheetStack.pop();
+  if(prev){
+    prev.el.querySelector(".panel").style.animation = "none";
+    $("#sheet-root").appendChild(prev.el);
+    prev.el.querySelector(".body").scrollTop = prev.scroll;
+  } else document.body.style.overflow = "";
+}
+function closeAllSheets(){
+  abortSheet(); sheetStack.length = 0;
+  $("#sheet-root").innerHTML = ""; document.body.style.overflow = "";
+}
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeSheet(); });
+
+const ICON = {
+  photo:`<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8"/></svg>`,
+  map:`<svg viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>`,
+  book:`<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/></svg>`
+};
+function linksFor(q, c){
+  const name = q.p?.n || c?.name || "";
+  const photos = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(name);
+  const map = q.p ? `https://maps.apple.com/?ll=${q.p.lat},${q.p.lon}&q=${encodeURIComponent(name)}&z=12` : "https://maps.apple.com/?q=" + encodeURIComponent(name);
+  const wiki = q.w ? "https://fr.wikipedia.org/wiki/" + encodeURIComponent(q.w.replace(/ /g,"_")) : "https://fr.wikipedia.org/w/index.php?search=" + encodeURIComponent(name);
+  return `<div class="links">
+    <a href="${photos}" target="_blank" rel="noopener">${ICON.photo}Photos</a>
+    <a href="${map}" target="_blank" rel="noopener">${ICON.map}Plans</a>
+    <a href="${wiki}" target="_blank" rel="noopener">${ICON.book}Wikipédia</a></div>`;
+}
+function md(t){
+  return esc(t).trim().split(/\n{2,}/).map(b => {
+    const inl = s => s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
+    const lines = b.split("\n");
+    if(lines.every(l => /^\s*[-•]\s+/.test(l))) return "<ul>" + lines.map(l => "<li>" + inl(l.replace(/^\s*[-•]\s+/,"")) + "</li>").join("") + "</ul>";
+    return "<p>" + inl(lines.join("<br>")) + "</p>";
+  }).join("");
+}
+function openDetail(qid){
+  const q = allQ().find(x => x.id === qid); if(!q) return;
+  const c = byId(q.cid), per = periodOf(c, q);
+  const html = `
+    ${per ? `<span class="eyebrow">${esc(per.n)} · ${esc(per.r||"")}</span>` : ""}
+    <p class="qtext" style="font-size:1.15rem">${esc(q.q)}</p>
+    <div class="answerline"><span class="eyebrow">Réponse</span><p style="font-weight:600">${esc(q.c[q.a])}</p></div>
+    ${STANDALONE ? `<div id="wiki-box" data-q="${esc(q.id)}" class="wiki"><div class="ph"></div><p class="muted small" style="padding:8px 12px">Chargement de la photo…</p></div>` : ""}
+    <div class="prose">${md(q.d || q.e)}</div>
+    ${q.dt && q.dt.length ? `<div class="stack" style="gap:8px"><span class="eyebrow">Repères</span><ol class="timeline">${q.dt.map(([y,t]) => `<li><span class="y">${esc(y)}</span><span>${esc(t)}</span></li>`).join("")}</ol></div>` : ""}
+    ${q.p && isFinite(q.p.lat) ? `<div class="stack" style="gap:8px"><span class="eyebrow">Où c'est</span><div class="minimap"><div id="mini-map" data-q="${esc(q.id)}">${miniMapSVG(q, c)}</div><p>${esc(q.p.n)}</p></div></div>` : ""}
+    <div class="stack" style="gap:8px"><span class="eyebrow">Voir</span>${linksFor(q, c)}</div>
+    ${STANDALONE ? "" : `<div class="stack" style="gap:10px">
+      <span class="eyebrow">Aller plus loin</span>
+      <button class="btn" data-act="deeper" data-q="${esc(q.id)}">Raconte-m'en plus</button>
+      <div id="deeper-out" class="prose"></div>
+    </div>`}`;
+  openSheet(`${c?.flag||""} ${c?.name||""}`, html);
+  if(STANDALONE) fillWiki(q);
+}
+function errMsg(e){
+  const c = e && e.code;
+  if(c === "not_granted") return "L'accès à Claude est refusé pour cette page. Tu peux le réactiver dans les autorisations de la page.";
+  if(c === "rate_limited") return "Limite d'utilisation atteinte pour le moment. Réessaie un peu plus tard.";
+  if(c === "permission_denied") return "Tu n'as pas le droit de modifier ce carnet.";
+  return "Claude n'a pas pu répondre (" + esc((e && (e.message || e.code)) || "erreur") + "). Vérifie ta connexion et réessaie.";
+}
+async function deeper(qid, btn){
+  const q = allQ().find(x => x.id === qid); const c = byId(q.cid);
+  const out = $("#deeper-out"); const sample = await getSample();
+  if(!sample){ out.innerHTML = `<p class="err">Claude n'est pas disponible ici. Ouvre la page en étant connecté à Claude.</p>`; return; }
+  btn.disabled = true; out.innerHTML = `<p class="thinking">Claude rassemble ses notes…</p>`;
+  sheetAbort = new AbortController();
+  const prompt = `Tu es un guide passionné d'histoire qui accompagne un voyageur francophone en ${c.name}.
+Il vient de répondre à cette question de quiz : « ${q.q} » (réponse : ${q.c[q.a]}).
+Ce qu'il sait déjà : ${q.d || q.e}
+
+Raconte-lui la suite en français, en 180 à 260 mots : une anecdote marquante, les conséquences à long terme, et ce qu'il peut voir sur place aujourd'hui (lieux précis). Ton vivant mais exact ; si un point est débattu par les historiens, dis-le. Paragraphes courts, **gras** pour 2 ou 3 noms clés. Pas de titre.`;
+  try{
+    const r = await sample(prompt, { signal: sheetAbort.signal, cache: true, onText: ({text}) => { out.innerHTML = md(text); } });
+    out.innerHTML = md(r.text);
+  }catch(e){
+    if(e && e.code === "aborted") return;
+    out.innerHTML = `<p class="err">${errMsg(e)}</p>`; btn.disabled = false;
+  }
+}
+
+/* ---------- fiche pays ---------- */
+function openCountry(cid){
+  const c = byId(cid); if(!c) return;
+  const qs = qsOf(c).slice().sort((a,b) => (a.y??0) - (b.y??0) || (a.kind ? 1 : 0) - (b.kind ? 1 : 0));
+  const k = counts(qs);
+  const groups = (c.periods || []).map(p => ({ p, qs: qs.filter(q => q.per === p.id) })).filter(g => g.qs.length);
+  const orphan = qs.filter(q => !(c.periods||[]).some(p => p.id === q.per));
+  const geo = orphan.filter(q => q.th === "geo"), other = orphan.filter(q => q.th !== "geo");
+  if(other.length) groups.push({ p: { n: "Autres", r: "" }, qs: other });
+  if(geo.length) groups.push({ p: { n: "Géographie", r: "" }, qs: geo });
+  const item = q => `<button data-act="detail" data-q="${esc(q.src || q.id)}"><span>${esc(q.q)}</span>${q.kind === "year" ? `<span class="st">${esc(q.c[q.a])}</span>` : ""}</button>`;
+  const html = `
+    <p class="muted">${k.n} questions · ${k.acq} acquise${k.acq > 1 ? "s" : ""} · ${k.enc} en cours · ${k.nw} à découvrir</p>
+    <button class="btn primary" data-act="quiz-country" data-country="${esc(c.id)}">Quiz sur ce pays</button>
+    ${groups.map(g => `<div class="pergroup"><h3>${esc(g.p.n)} <span class="r">${esc(g.p.r||"")}</span></h3><div class="qlist">${g.qs.map(item).join("")}</div></div>`).join("")}
+    ${S.db ? `<div class="stack" style="gap:8px;margin-top:8px">
+      <button class="btn" data-act="more-q" data-country="${esc(c.id)}">Ajouter 5 questions avec Claude</button>
+      <p id="more-status" class="muted small" role="status"></p>
+      <div id="del-zone"><button class="btn ghost sm danger" data-act="del-ask">Retirer ce pays du carnet</button></div>
+    </div>` : ""}`;
+  openSheet(`${c.flag||""} ${c.name}`, html);
+  $(".sheet").dataset.country = c.id;
+}
+
+/* ---------- génération par Claude ---------- */
+const Q_SCHEMA = `Chaque question est un objet JSON :
+{"q": "question en français", "c": ["4 choix plausibles"], "a": index (0-3) de la bonne réponse, "e": "explication de 1 à 2 phrases", "d": "détail en 2 paragraphes courts (90 à 130 mots au total), séparés par \\n\\n : contexte, anecdote, ce qu'on peut voir aujourd'hui", "dt": [["année","événement court"], ... 2 à 4 repères], "per": "id de la période", "y": année représentative (nombre entier, négatif avant J.-C.), "p": {"n": "lieu précis lié à la question, avec la ville", "lat": latitude décimale, "lon": longitude décimale}, "w": "titre exact de l'article Wikipédia en français le plus pertinent"}`;
+function cleanQ(q, prefix, i, perIds){
+  if(!q || typeof q.q !== "string" || !Array.isArray(q.c) || q.c.length < 2) return null;
+  const a = Number.isInteger(q.a) && q.a >= 0 && q.a < q.c.length ? q.a : null; if(a === null) return null;
+  const out = { id: prefix + "-" + Date.now().toString(36) + i, q: q.q, c: q.c.slice(0,5).map(String), a, e: String(q.e||""), d: String(q.d||""),
+    dt: Array.isArray(q.dt) ? q.dt.filter(x => Array.isArray(x) && x.length >= 2).slice(0,5).map(x => [String(x[0]), String(x[1])]) : [],
+    w: String(q.w||""), per: perIds.includes(q.per) ? q.per : perIds[perIds.length-1], y: Number.isFinite(+q.y) ? Math.round(+q.y) : 1900 };
+  if(q.p && isFinite(+q.p.lat) && isFinite(+q.p.lon)) out.p = { n: String(q.p.n||""), lat: +q.p.lat, lon: +q.p.lon };
+  return out;
+}
+async function addCountry(name, statusEl, btn){
+  const sample = await getSample();
+  if(!sample || !S.db){ statusEl.innerHTML = `<span class="err">Il faut être connecté à Claude pour ajouter un pays.</span>`; return; }
+  if(byId(slug(name))){ statusEl.innerHTML = `<span class="err">${esc(name)} est déjà dans ton carnet.</span>`; return; }
+  btn.disabled = true; statusEl.textContent = "Claude prépare les périodes et une quinzaine de questions sur " + name + "… (une à deux minutes)";
+  const prompt = `Un voyageur francophone fait un tour du monde d'un an. Il a déjà traversé : ${S.countries.map(c => c.name).join(", ") || "aucun pays"}. Il arrive maintenant dans ce pays : « ${name} ».
+1. Découpe l'histoire de ce pays en 5 ou 6 périodes PROPRES à ce pays (par exemple « Royaume de Lan Xang », « Protectorat français », « République démocratique populaire »), avec des périodes plus fines pour les XIXe, XXe et XXIe siècles.
+2. Écris 15 questions de quiz d'histoire : environ 10 sur la période depuis 1800 et 5 sur les époques plus anciennes, centrées sur des lieux qu'un voyageur peut visiter. Faits exacts et vérifiables uniquement ; si un fait est débattu, dis-le dans le détail. Difficulté moyenne, distracteurs plausibles.
+${Q_SCHEMA}
+Réponds UNIQUEMENT avec un objet JSON de cette forme :
+{"name": "nom du pays en français", "en": "nom anglais courant du pays", "flag": "emoji drapeau", "cap": {"n": "capitale", "lat": 0, "lon": 0}, "periods": [{"id": "p1", "n": "nom de la période", "r": "dates, ex. 1893-1953"}], "questions": [ ...15 questions... ]}`;
+  try{
+    const r = await sample.json(prompt, { modelTier: "default" });
+    const periods = (Array.isArray(r.periods) ? r.periods : []).filter(p => p && p.id && p.n).map(p => ({ id: String(p.id), n: String(p.n), r: String(p.r||"") }));
+    if(!periods.length) periods.push({ id: "p1", n: "Histoire", r: "" });
+    const perIds = periods.map(p => p.id);
+    const id = slug(r.name || name);
+    const qs = (r.questions || []).map((q,i) => cleanQ(q, id.slice(0,6), i, perIds)).filter(Boolean);
+    if(!qs.length) throw { message: "réponse incomplète" };
+    const order = Math.max(0, ...S.countries.map(c => c.order||0)) + 1;
+    const doc = { name: String(r.name||name), en: String(r.en||r.name||name), flag: String(r.flag||"🏳️"), order, addedAt: new Date().toISOString(), periods, questions: qs };
+    if(r.cap && isFinite(+r.cap.lat) && isFinite(+r.cap.lon)) doc.cap = { n: String(r.cap.n||""), lat: +r.cap.lat, lon: +r.cap.lon };
+    await S.db.collection("countries").doc(id).set(doc);
+    statusEl.textContent = doc.name + " est ajouté avec " + qs.length + " questions.";
+    setTimeout(() => { closeAllSheets(); openCountry(id); }, 700);
+  }catch(e){ btn.disabled = false; statusEl.innerHTML = `<span class="err">${errMsg(e)}</span>`; }
+}
+async function moreQuestions(cid, btn){
+  const c = byId(cid); const el = $("#more-status"); const sample = await getSample();
+  if(!sample || !S.db){ el.innerHTML = `<span class="err">Il faut être connecté à Claude.</span>`; return; }
+  btn.disabled = true; el.textContent = "Claude écrit 5 nouvelles questions…";
+  const periods = c.periods || [];
+  const prompt = `Quiz d'histoire pour un voyageur francophone en ${c.name}.
+Périodes de ce pays (utilise ces id) : ${periods.map(p => `${p.id} = ${p.n} (${p.r})`).join(" ; ")}
+Questions déjà posées (ne pas répéter ni reprendre le même sujet) :
+${(c.questions||[]).map(q => "- " + q.q).join("\n")}
+Écris 5 NOUVELLES questions : au moins 4 sur la période depuis 1800, liées à des lieux visitables. Faits exacts uniquement.
+${Q_SCHEMA}
+Réponds UNIQUEMENT avec un objet JSON : {"questions": [ ...5 questions... ]}`;
+  try{
+    const r = await sample.json(prompt, { modelTier: "default" });
+    const qs = (r.questions || []).map((q,i) => cleanQ(q, cid.slice(0,6), i, periods.map(p => p.id))).filter(Boolean);
+    if(!qs.length) throw { message: "réponse incomplète" };
+    await S.db.collection("countries").doc(cid).update({ questions: [...(c.questions||[]), ...qs] });
+    el.textContent = qs.length + " questions ajoutées.";
+    setTimeout(() => openCountry(cid), 600);
+  }catch(e){ btn.disabled = false; el.innerHTML = `<span class="err">${errMsg(e)}</span>`; }
+}
+function openAddCountry(){
+  const next = ["Laos","Cambodge","Thaïlande","Inde","Népal","Mongolie","Iran","Japon"];
+  openSheet("Ajouter un pays", `
+    <p>Tape le pays où tu arrives. Claude découpe son histoire en périodes et prépare une quinzaine de questions, surtout sur les deux derniers siècles. Le pays s'ajoute à la fin de ton itinéraire.</p>
+    <form id="add-form" class="stack" autocomplete="off">
+      <label class="eyebrow" for="add-name">Pays</label>
+      <input type="text" id="add-name" placeholder="Laos" required maxlength="60" style="width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px">
+      <div class="chips">${next.filter(n => !byId(slug(n))).map(n => `<button type="button" class="chip" data-fill="${n}">${n}</button>`).join("")}</div>
+      <button class="btn primary" id="add-go" type="submit">Créer les questions</button>
+      <p id="add-status" class="muted" role="status"></p>
+    </form>`, body => {
+      body.querySelector(".chips").addEventListener("click", e => { const b = e.target.closest("[data-fill]"); if(b) $("#add-name").value = b.dataset.fill; });
+      $("#add-form").addEventListener("submit", e => { e.preventDefault(); const v = $("#add-name").value.trim(); if(v) addCountry(v, $("#add-status"), $("#add-go")); });
+    });
+}
+
+/* ---------- sauvegarde ---------- */
+function exportCode(){
+  const json = JSON.stringify({ v: 1, sv: 2, at: Date.now(), srs: S.srs, statut: S.statut, order: S.order.length ? S.order : S.countries.map(c => c.id), streak: S.streak, flags: S.flags });
+  return "CARNET1:" + btoa(unescape(encodeURIComponent(json)));
+}
+function importCode(code){
+  const m = String(code).trim().match(/CARNET1\s*:\s*([A-Za-z0-9+/=\s]+)/i);
+  if(!m) throw new Error("format");
+  const data = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/\s/g, "")))));
+  if(!data || typeof data.srs !== "object") throw new Error("format");
+  let added = 0;
+  for(const [id, v] of Object.entries(data.srs)){
+    if(!v || typeof v.due !== "number") continue;
+    const cur = S.srs[id];
+    const b = data.sv >= 2 ? +v.b||0 : Math.max(0, (+v.b||0) - 1);
+    if(!cur || (v.last||0) > (cur.last||0)){ S.srs[id] = { b, ok: +v.ok||0, ko: +v.ko||0, due: v.due, last: +v.last||0, lastKo: !!v.lastKo }; added++; }
+  }
+  save("qh-srs", S.srs);
+  if(data.flags && typeof data.flags === "object"){ for(const [k, v] of Object.entries(data.flags)) if(!S.flags[k]) S.flags[k] = v; save("qh-flags", S.flags); }
+  if(data.streak && +data.streak.best > S.streak.best){ S.streak.best = +data.streak.best; save("qh-streak", S.streak); }
+  if(data.statut && typeof data.statut === "object"){ for(const [k, v] of Object.entries(data.statut)) if(v === "visite" || v === "prevu"){ if(S.statut[k] !== v) added++; S.statut[k] = v; } save("qh-statut", S.statut); }
+  if(Array.isArray(data.order) && data.order.length){ S.order = data.order.map(String); save("qh-order", S.order); S.countries = sortByOrder(S.countries); added++; }
+  return added;
+}
+function openBackup(){
+  const n = Object.keys(S.srs).length;
+  openSheet("Sauvegarde", `
+    <p>Ta progression est enregistrée sur cet appareil, pour cette adresse. Pour la transférer vers une autre version de l'appli ou un autre téléphone, copie ton code de sauvegarde puis colle-le dans « Importer » de l'autre côté.</p>
+    <div class="stack" style="gap:8px"><span class="eyebrow">Exporter (${pl(n, "question")} suivie${n > 1 ? "s" : ""})</span>
+      <textarea id="bk-out" readonly rows="4" style="width:100%;font:12px/1.4 ui-monospace,monospace;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px;word-break:break-all">${esc(exportCode())}</textarea>
+      <button class="btn primary" data-act="bk-copy">Copier le code</button>
+      <p id="bk-copy-msg" class="muted small" role="status"></p></div>
+    <div class="stack" style="gap:8px"><span class="eyebrow">Importer</span>
+      <textarea id="bk-in" rows="4" placeholder="Colle ici un code qui commence par CARNET1:" style="width:100%;font:12px/1.4 ui-monospace,monospace;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px;word-break:break-all"></textarea>
+      <button class="btn" data-act="bk-import">Importer ma progression</button>
+      <p id="bk-in-msg" class="small" role="status"></p>
+      <p class="muted small">L'import fusionne : pour chaque question, il garde la révision la plus récente. Rien n'est effacé.</p></div>`);
+}
+
+/* ---------- signalements ---------- */
+const FLAG_REASONS = ["Pas clair", "Erreur", "Explication insuffisante", "Choix de réponses bizarres", "Trop facile"];
+function openFlag(qid){
+  const q = allQ().find(x => x.id === qid); if(!q) return;
+  openSheet("Signaler la question", `
+    <p class="small muted">${esc(q.q)}</p>
+    <div class="chips wrap" id="flag-reasons">${FLAG_REASONS.map(r => `<button type="button" class="chip" data-reason="${esc(r)}" aria-pressed="false">${esc(r)}</button>`).join("")}</div>
+    <label class="small muted" for="flag-note">Précision (facultatif)</label>
+    <textarea id="flag-note" rows="3" placeholder="Ex. : il manque le contexte de 1990"></textarea>
+    <button class="btn primary" id="flag-save">Enregistrer</button>
+    <p class="muted small">Les signalements restent sur ton téléphone. Dans Réglages, tu pourras les copier pour me les envoyer.</p>`, body => {
+      body.querySelector("#flag-reasons").addEventListener("click", e => { const b = e.target.closest("[data-reason]"); if(b) b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); });
+      body.querySelector("#flag-save").addEventListener("click", () => {
+        const reasons = [...body.querySelectorAll('[data-reason][aria-pressed="true"]')].map(b => b.dataset.reason);
+        const note = body.querySelector("#flag-note").value.trim();
+        if(!reasons.length && !note){ body.querySelector("#flag-note").focus(); return; }
+        S.flags[qid] = { r: reasons, n: note, at: Date.now() }; save("qh-flags", S.flags);
+        closeSheet(); renderQuiz();
+      });
+    });
+}
+function flagsText(){
+  const qs = allQ();
+  return Object.entries(S.flags).map(([id, f]) => { const q = qs.find(x => x.id === id); const c = q && byId(q.cid);
+    return `- [${id}] ${c ? c.name + " — " : ""}${q ? q.q : "(question supprimée)"}\n  ${[...(f.r||[]), f.n].filter(Boolean).join(" · ")}`; }).join("\n");
+}
+function openFlags(){
+  const n = Object.keys(S.flags).length;
+  openSheet("Questions signalées", n ? `
+    <p class="small muted">Copie la liste, puis colle-la à Claude dans ton projet Voyage pour qu'il corrige les questions.</p>
+    <pre class="flaglist">${esc(flagsText())}</pre>
+    <button class="btn primary" id="flags-copy">Copier la liste</button>
+    <button class="btn ghost sm danger" data-act="flags-clear">Tout effacer (une fois corrigé)</button>` : `<p class="muted">Aucune question signalée pour l'instant. Après chaque réponse, le lien « Signaler » te permet d'en ajouter.</p>`, body => {
+      const b = body.querySelector("#flags-copy"); if(!b) return;
+      b.addEventListener("click", async () => { try{ await navigator.clipboard.writeText("Questions signalées dans l'appli Histoire :\n" + flagsText()); b.textContent = "Copié !"; }catch(e){ b.textContent = "Copie impossible : sélectionne le texte à la main"; } });
+    });
+}
+
+/* ---------- réglages ---------- */
+function openSettings(){
+  const row = c => { const soon = isSoon(c); return `<div class="prow"><span class="flag" aria-hidden="true">${esc(c.flag||"🏳️")}</span>
+    <span><span class="nm">${esc(c.name)}</span><br><span class="muted small">${pl(qsOf(c).length, "question")}</span></span>
+    <span class="seg" role="group" aria-label="Statut de ${esc(c.name)}"><button data-act="set-statut" data-country="${esc(c.id)}" data-v="visite" aria-pressed="${!soon}">Visité</button><button data-act="set-statut" data-country="${esc(c.id)}" data-v="prevu" aria-pressed="${soon}">À venir</button></span></div>`; };
+  openSheet("Réglages", `
+    <div class="stack" style="gap:4px"><h3>Mes pays</h3>
+      <p class="muted small">Passe un pays en « Visité » quand tu y arrives : ses questions rejoignent « Tous les pays », les statistiques et l'itinéraire.</p>
+      <div>${S.countries.map(row).join("")}</div></div>
+    <div class="setlinks">
+      <button data-act="flags"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>Questions signalées (${Object.keys(S.flags).length})<small>À copier pour les envoyer à Claude</small></span></button>
+      <button data-act="backup"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg><span>Sauvegarde<small>Exporter ou importer ta progression</small></span></button>
+    </div>
+    <p class="muted small">Pour ajouter un nouveau pays avec ses questions, demande-le à Claude dans ton projet Voyage.</p>
+    <div id="reset-zone"><button class="btn ghost sm danger" data-act="reset-ask">Remettre ma progression à zéro</button></div>
+    <p class="muted small">Version de l'appli : ${APPV}</p>`);
+}
+
+/* ---------- actions ---------- */
+function startQuiz(country, period){
+  closeAllSheets(); if(S.tab !== "quiz") setTab("quiz");
+  S.quiz.country = country; S.quiz.period = period; S.quiz.ahead = false; resetSession();
+  renderFilters(); nextQuestion(); window.scrollTo(0,0);
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-act],circle.hit"); if(!t) return;
+  if(t.closest("#menu")) toggleMenu(false);
+  if(t.classList && t.classList.contains("hit")){ openCountry(t.dataset.country); return; }
+  const act = t.dataset.act;
+  if(act === "close") closeSheet();
+  else if(act === "close-all") closeAllSheets();
+  else if(act === "next") nextQuestion();
+  else if(act === "ahead"){ S.quiz.ahead = true; if(S.quiz.type !== "q") S.quiz.type = "q"; renderFilters(); nextQuestion(); }
+  else if(act === "ex-mix"){ S.quiz.type = "mix"; S.quiz.seq = 2; renderFilters(); nextQuestion(); }
+  else if(act === "frises") openFrises();
+  else if(act === "frise") openFrise(t.dataset.country);
+  else if(act === "frise-all") openFrise(t.dataset.country, true, true);
+  else if(act === "frise-less") openFrise(t.dataset.country, false, true);
+  else if(act === "detail") openDetail(t.dataset.q);
+  else if(act === "flag") openFlag(t.dataset.q);
+  else if(act === "flags") openFlags();
+  else if(act === "flags-clear"){ S.flags = {}; save("qh-flags", S.flags); closeAllSheets(); renderQuiz(); }
+  else if(act === "deeper") deeper(t.dataset.q, t);
+  else if(act === "stats") setTab("prog");
+  else if(act === "settings") openSettings();
+  else if(act === "set-statut"){ S.statut[t.dataset.country] = t.dataset.v; save("qh-statut", S.statut); t.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === t))); resetSession(); renderAll(); }
+  else if(act === "backup") openBackup();
+  else if(act === "bk-copy"){
+    const ta = $("#bk-out"), msg = $("#bk-copy-msg");
+    const done = () => { msg.textContent = "Code copié. Colle-le dans « Importer » de l'autre version."; };
+    try{ navigator.clipboard.writeText(ta.value).then(done, () => { ta.focus(); ta.select(); msg.textContent = "Le code est sélectionné : touche « Copier »."; }); }
+    catch(err){ ta.focus(); ta.select(); msg.textContent = "Le code est sélectionné : touche « Copier »."; }
+  }
+  else if(act === "bk-import"){
+    const msg = $("#bk-in-msg");
+    try{ const n = importCode($("#bk-in").value); msg.style.color = "var(--good)"; msg.textContent = n ? `Progression importée : ${pl(n, "question")} mise${n > 1 ? "s" : ""} à jour.` : "Rien de nouveau : ta progression ici est déjà plus récente."; renderAll(); }
+    catch(err){ msg.style.color = "var(--bad)"; msg.textContent = "Ce code n'est pas reconnu. Vérifie que tu as bien copié tout le code, depuis CARNET1:"; }
+  }
+  else if(act === "countries") openCountries();
+  else if(act === "open-country"){ if(S.tab === "pays"){ S.quiz.country = t.dataset.country; S.quiz.period = "all"; S.quiz.ahead = false; resetSession(); renderFilters(); nextQuestion(); window.scrollTo(0, 0); } else openCountry(t.dataset.country); }
+  else if(act === "add-country") openAddCountry();
+  else if(act === "more-q") moreQuestions(t.dataset.country, t);
+  else if(act === "quiz-all") startQuiz("all", "all");
+  else if(act === "quiz-country") startQuiz(t.dataset.country, "all");
+  else if(act === "quiz-period") startQuiz(t.dataset.country, t.dataset.period);
+  else if(act === "quiz-era"){ S.quiz.theme = "hist"; save("qh-theme", "hist"); startQuiz("all", t.dataset.era); }
+  else if(act === "quiz-theme"){ S.quiz.theme = t.dataset.theme; save("qh-theme", S.quiz.theme); S.quiz.st = "all"; startQuiz("all", "all"); }
+  else if(act === "reset-ask") $("#reset-zone").innerHTML = `<div class="row"><span>Effacer toute ta progression sur cet appareil ?</span><button class="btn sm ghost danger" data-act="reset-yes">Oui, effacer</button><button class="btn sm" data-act="reset-no">Annuler</button></div>`;
+  else if(act === "reset-no") $("#reset-zone").innerHTML = `<button class="btn ghost sm danger" data-act="reset-ask">Remettre ma progression à zéro</button>`;
+  else if(act === "reset-yes"){ S.srs = {}; save("qh-srs", S.srs); closeAllSheets(); resetSession(); setTab("quiz"); renderAll(); nextQuestion(); }
+  else if(act === "del-ask") $("#del-zone").innerHTML = `<div class="row"><span>Retirer ce pays et ses questions ?</span><button class="btn sm ghost danger" data-act="del-yes">Oui, retirer</button><button class="btn sm" data-act="del-no">Annuler</button></div>`;
+  else if(act === "del-no") $("#del-zone").innerHTML = `<button class="btn ghost sm danger" data-act="del-ask">Retirer ce pays du carnet</button>`;
+  else if(act === "del-yes"){ const cid = $(".sheet").dataset.country; S.db.collection("countries").doc(cid).delete().then(closeAllSheets).catch(err => { $("#del-zone").innerHTML = `<p class="err">${errMsg(err)}</p>`; }); }
+});
+
+function renderAll(){
+  renderTop(); renderFilters();
+  if(!S.loaded){ return; }
+  if(S.tab === "prog") renderProg();
+  if(S.tab === "frises") renderFrisesTab();
+  if(S.tab === "pays") renderPaysTab();
+  if(S.quiz.ex){ renderQuiz(); return; }
+  if(!S.quiz.cur || !allQ().some(q => q.id === S.quiz.cur.id)) nextQuestion(); else renderQuiz();
+}
+
+renderAll();
+loadWorld();
+initData();
+})();
+</script>
+<script>
+if("serviceWorker" in navigator){ window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); }); }
+</script>
+</body>
+</html>
