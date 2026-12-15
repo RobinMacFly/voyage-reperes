@@ -56,6 +56,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .prow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .prow .flag{font-size:1.6rem;line-height:1}
 .prow .nm{font-weight:600}
+#order-list .prow{grid-template-columns:auto 1fr auto 32px;gap:10px}
+.grip{width:32px;height:40px;display:grid;place-items:center;touch-action:none;cursor:grab;color:var(--muted)}
+.grip svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round}
+.prow.drag{background:var(--surface);box-shadow:0 10px 24px rgba(0,0,0,.18);border-radius:12px;position:relative;z-index:3}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surface)}
 .seg button{border:0;background:none;border-radius:999px;padding:7px 12px;font-size:.84rem;color:var(--muted);min-height:34px}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
@@ -392,7 +396,7 @@ function yearQs(c){
 }
 const qsOf = c => [...(c.questions||[]), ...yearQs(c)];
 const allQ = () => S.countries.flatMap(c => qsOf(c).map(q => ({...q, cid:c.id})));
-const APPV = "24 (15 déc.)"; /* même numéro que VERSION dans sw.js */
+const APPV = "25 (15 déc.)"; /* même numéro que VERSION dans sw.js */
 S.flags = load("qh-flags", {});
 const GEO_ST = { villes: "Villes", relief: "Relief et eau", frontieres: "Frontières", population: "Population", economie: "Économie" };
 const byId = id => S.countries.find(c => c.id === id);
@@ -1549,20 +1553,45 @@ function openFlags(){
 
 /* ---------- réglages ---------- */
 function openSettings(){
-  const row = c => { const soon = isSoon(c); return `<div class="prow"><span class="flag" aria-hidden="true">${esc(c.flag||"🏳️")}</span>
+  const row = c => { const soon = isSoon(c); return `<div class="prow" data-cid="${esc(c.id)}"><span class="flag" aria-hidden="true">${esc(c.flag||"🏳️")}</span>
     <span><span class="nm">${esc(c.name)}</span><br><span class="muted small">${pl(qsOf(c).length, "question")}</span></span>
-    <span class="seg" role="group" aria-label="Statut de ${esc(c.name)}"><button data-act="set-statut" data-country="${esc(c.id)}" data-v="visite" aria-pressed="${!soon}">Visité</button><button data-act="set-statut" data-country="${esc(c.id)}" data-v="prevu" aria-pressed="${soon}">À venir</button></span></div>`; };
+    <span class="seg" role="group" aria-label="Statut de ${esc(c.name)}"><button data-act="set-statut" data-country="${esc(c.id)}" data-v="visite" aria-pressed="${!soon}">Visité</button><button data-act="set-statut" data-country="${esc(c.id)}" data-v="prevu" aria-pressed="${soon}">À venir</button></span><span class="grip" aria-label="Déplacer ${esc(c.name)}" role="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h.01M16 6h.01M8 12h.01M16 12h.01M8 18h.01M16 18h.01"/></svg></span></div>`; };
   openSheet("Réglages", `
     <div class="stack" style="gap:4px"><h3>Mes pays</h3>
-      <p class="muted small">Passe un pays en « Visité » quand tu y arrives : ses questions rejoignent « Tous les pays », les statistiques et l'itinéraire.</p>
-      <div>${S.countries.map(row).join("")}</div></div>
+      <p class="muted small">Passe un pays en « Visité » quand tu y arrives : ses questions rejoignent « Tous les pays », les statistiques et l'itinéraire. Pour changer l'ordre du voyage, fais glisser un pays avec la poignée ⋮⋮ à droite.</p>
+      <div id="order-list">${S.countries.map(row).join("")}</div></div>
     <div class="setlinks">
       <button data-act="flags"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>Questions signalées (${Object.keys(S.flags).length})<small>À copier pour les envoyer à Claude</small></span></button>
       <button data-act="backup"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg><span>Sauvegarde<small>Exporter ou importer ta progression</small></span></button>
     </div>
     <p class="muted small">Pour ajouter un nouveau pays avec ses questions, demande-le à Claude dans ton projet Voyage.</p>
     <div id="reset-zone"><button class="btn ghost sm danger" data-act="reset-ask">Remettre ma progression à zéro</button></div>
-    <p class="muted small">Version de l'appli : ${APPV}</p>`);
+    <p class="muted small">Version de l'appli : ${APPV}</p>`, body => initOrderDrag(body.querySelector("#order-list")));
+}
+/* glisser-déposer de l'ordre des pays (poignée), comme dans l'appli Stats */
+function initOrderDrag(list){
+  if(!list) return;
+  let drag = null;
+  list.addEventListener("pointerdown", e => {
+    const g = e.target.closest(".grip"); if(!g) return;
+    const row = g.closest(".prow"); e.preventDefault();
+    drag = { row, id: e.pointerId }; g.setPointerCapture(e.pointerId); row.classList.add("drag");
+  });
+  list.addEventListener("pointermove", e => {
+    if(!drag || e.pointerId !== drag.id) return; e.preventDefault();
+    const rows = [...list.querySelectorAll(".prow")].filter(r => r !== drag.row);
+    const after = rows.find(r => { const b = r.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; });
+    if(after){ if(after !== drag.row.nextElementSibling) list.insertBefore(drag.row, after); }
+    else if(list.lastElementChild !== drag.row) list.appendChild(drag.row);
+    const sc = list.closest(".body"); if(sc){ const b = sc.getBoundingClientRect(); if(e.clientY < b.top + 40) sc.scrollTop -= 8; else if(e.clientY > b.bottom - 40) sc.scrollTop += 8; }
+  });
+  const end = e => {
+    if(!drag || e.pointerId !== drag.id) return;
+    drag.row.classList.remove("drag"); drag = null;
+    S.order = [...list.querySelectorAll(".prow")].map(r => r.dataset.cid); save("qh-order", S.order);
+    S.countries = sortByOrder(S.countries); renderAll();
+  };
+  list.addEventListener("pointerup", end); list.addEventListener("pointercancel", end);
 }
 
 /* ---------- actions ---------- */
