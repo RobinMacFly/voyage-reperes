@@ -312,6 +312,21 @@ a{color:var(--lapis)}
 .fr-ev .th{width:56px;height:56px;border-radius:9px;background:color-mix(in srgb, var(--pc) 22%, var(--surface));background-size:cover;background-position:center;display:grid;place-items:center;color:var(--pc);font-family:var(--f-display);font-weight:700;font-size:.8rem}
 .fr-ev .t{font-size:.95rem;line-height:1.3;font-weight:500}
 .fr-more{align-self:center;margin-top:8px}
+/* Réglages : même fenêtre que l'appli Stats (carte centrée sur fond assombri) */
+.sheet.card{justify-content:center;align-items:center;padding:16px}
+.sheet.card .scrim{background:rgba(0,0,0,.45)}
+.sheet.card .panel{border-radius:18px;width:min(460px,100%);max-width:none;max-height:90vh;margin:0;background:var(--surface);animation:none}
+.sheet.card .bar-top{border-bottom:0;padding:18px 12px 2px 18px}
+.sheet.card .bar-top h2{font-size:26px;font-weight:800;margin:0}
+.sheet.card .close{width:32px;height:32px;font-size:15px;background:var(--line)}
+.sheet.card .body{padding:6px 18px 18px;gap:14px}
+.fold{border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.fold>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px 14px;font-weight:800;font-size:17px;cursor:pointer}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary span{margin-left:auto;color:var(--muted);font-weight:600;font-size:15px}
+.fold>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 4px 4px 6px;transition:transform .2s}
+.fold[open]>summary::after{transform:rotate(-135deg);margin-bottom:-2px}
+.fold>.stack{padding:0 14px 12px}
 </style>
 
 <div class="app view">
@@ -396,7 +411,7 @@ function yearQs(c){
 }
 const qsOf = c => [...(c.questions||[]), ...yearQs(c)];
 const allQ = () => S.countries.flatMap(c => qsOf(c).map(q => ({...q, cid:c.id})));
-const APPV = "25 (15 déc.)"; /* même numéro que VERSION dans sw.js */
+const APPV = "26 (15 déc.)"; /* même numéro que VERSION dans sw.js */
 S.flags = load("qh-flags", {});
 const GEO_ST = { villes: "Villes", relief: "Relief et eau", frontieres: "Frontières", population: "Population", economie: "Économie" };
 const byId = id => S.countries.find(c => c.id === id);
@@ -1281,9 +1296,9 @@ function openSheet(title, html, onMount, opts = {}){
     else { sheetStack.push({ el: cur, scroll: cur.querySelector(".body").scrollTop }); cur.remove(); }
   }
   const back = sheetStack.length > 0;
-  $("#sheet-root").insertAdjacentHTML("beforeend", `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+  $("#sheet-root").insertAdjacentHTML("beforeend", `<div class="sheet${opts.card ? " card" : ""}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
     <div class="scrim" data-act="close"></div>
-    <div class="panel"><div class="bar-top"><h2 style="font-size:1.1rem;flex:1">${esc(title)}</h2><button class="close" data-act="close" aria-label="${back ? "Revenir à la page précédente" : "Fermer"}">✕</button></div>
+    <div class="panel"><div class="bar-top"><h2 style="${opts.card ? "" : "font-size:1.1rem;"}flex:1">${esc(title)}</h2><button class="close" data-act="close" aria-label="${back ? "Revenir à la page précédente" : "Fermer"}">✕</button></div>
     <div class="body">${html}</div></div></div>`);
   document.body.style.overflow = "hidden";
   onMount && onMount($("#sheet-root .sheet .body"));
@@ -1557,16 +1572,16 @@ function openSettings(){
     <span><span class="nm">${esc(c.name)}</span><br><span class="muted small">${pl(qsOf(c).length, "question")}</span></span>
     <span class="seg" role="group" aria-label="Statut de ${esc(c.name)}"><button data-act="set-statut" data-country="${esc(c.id)}" data-v="visite" aria-pressed="${!soon}">Visité</button><button data-act="set-statut" data-country="${esc(c.id)}" data-v="prevu" aria-pressed="${soon}">À venir</button></span><span class="grip" aria-label="Déplacer ${esc(c.name)}" role="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h.01M16 6h.01M8 12h.01M16 12h.01M8 18h.01M16 18h.01"/></svg></span></div>`; };
   openSheet("Réglages", `
-    <div class="stack" style="gap:4px"><h3>Mes pays</h3>
+    <details class="fold"><summary>Mes pays<span>${S.countries.length}</span></summary><div class="stack" style="gap:4px">
       <p class="muted small">Passe un pays en « Visité » quand tu y arrives : ses questions rejoignent « Tous les pays », les statistiques et l'itinéraire. Pour changer l'ordre du voyage, fais glisser un pays avec la poignée ⋮⋮ à droite.</p>
-      <div id="order-list">${S.countries.map(row).join("")}</div></div>
+      <div id="order-list">${S.countries.map(row).join("")}</div></div></details>
     <div class="setlinks">
       <button data-act="flags"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>Questions signalées (${Object.keys(S.flags).length})<small>À copier pour les envoyer à Claude</small></span></button>
       <button data-act="backup"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg><span>Sauvegarde<small>Exporter ou importer ta progression</small></span></button>
     </div>
     <p class="muted small">Pour ajouter un nouveau pays avec ses questions, demande-le à Claude dans ton projet Voyage.</p>
     <div id="reset-zone"><button class="btn ghost sm danger" data-act="reset-ask">Remettre ma progression à zéro</button></div>
-    <p class="muted small">Version de l'appli : ${APPV}</p>`, body => initOrderDrag(body.querySelector("#order-list")));
+    <p class="muted small">Version de l'appli : ${APPV}</p>`, body => initOrderDrag(body.querySelector("#order-list")), {card: true});
 }
 /* glisser-déposer de l'ordre des pays (poignée), comme dans l'appli Stats */
 function initOrderDrag(list){
