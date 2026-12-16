@@ -312,6 +312,28 @@ a{color:var(--lapis)}
 .fr-ev .th{width:56px;height:56px;border-radius:9px;background:color-mix(in srgb, var(--pc) 22%, var(--surface));background-size:cover;background-position:center;display:grid;place-items:center;color:var(--pc);font-family:var(--f-display);font-weight:700;font-size:.8rem}
 .fr-ev .t{font-size:.95rem;line-height:1.3;font-weight:500}
 .fr-more{align-self:center;margin-top:8px}
+/* Histoire d'un pays (nouvelle frise) */
+.hi-brief{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.hi-brief .ey{font-size:.72rem;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px;font-weight:600}
+.hi-brief p{margin:0 0 8px;font-size:.9rem;line-height:1.5}.hi-brief p:last-child{margin:0}
+.hi-per{--pct:var(--pc);margin-top:18px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hi-per{--pct:color-mix(in srgb,var(--pc) 55%,#fff)}}
+:root[data-theme="dark"] .hi-per{--pct:color-mix(in srgb,var(--pc) 55%,#fff)}
+.hi-per > header{display:flex;align-items:baseline;gap:8px}
+.hi-per > header i{flex:none;width:12px;height:12px;border-radius:4px;background:var(--pc);align-self:center}
+.hi-per > header b{font-family:var(--f-display);font-size:1rem;font-weight:700;line-height:1.25}
+.hi-per > header span{font-size:.76rem;color:var(--muted);margin-left:auto;white-space:nowrap}
+.hi-pd{font-size:.84rem;line-height:1.45;color:var(--muted);margin:6px 0 8px 20px}
+.hi-ev{display:grid;grid-template-columns:64px 18px minmax(0,1fr)}
+.hi-ev .y{text-align:right;padding:12px 8px 0 0;font-family:var(--f-display);font-weight:700;font-size:.88rem;line-height:1.15;color:var(--pct);font-variant-numeric:tabular-nums}
+.hi-ev .y.l{font-size:.7rem}
+.hi-ev .r{position:relative}
+.hi-ev .r::before{content:"";position:absolute;left:8px;top:-6px;bottom:-6px;width:2px;background:color-mix(in srgb,var(--pc) 45%,transparent)}
+.hi-ev .r::after{content:"";position:absolute;left:4px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--pc);box-shadow:0 0 0 3px var(--surface)}
+.hi-ev.k .r::after{left:2px;top:12px;width:14px;height:14px}
+.hi-ev .c{margin:4px 0;padding:9px 11px;border-radius:12px;font-size:.85rem;line-height:1.4;background:color-mix(in srgb,var(--pc) 11%,var(--surface))}
+.hi-ev.k .c{background:color-mix(in srgb,var(--pc) 24%,var(--surface))}
+.hi-ev .c strong{display:block;font-size:.94rem;font-weight:700;margin-bottom:2px;line-height:1.3}
 /* Réglages : même fenêtre que les autres applis voyage (modèle : Stats) */
 .sheet.mdl{justify-content:flex-start;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 48px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:none;border:0;border-radius:0}
 .sheet.mdl .scrim{background:rgba(0,0,0,.45)}
@@ -424,7 +446,7 @@ function yearQs(c){
 }
 const qsOf = c => [...(c.questions||[]), ...yearQs(c)];
 const allQ = () => S.countries.flatMap(c => qsOf(c).map(q => ({...q, cid:c.id})));
-const APPV = "28 (15 déc.)"; /* même numéro que VERSION dans sw.js */
+const APPV = "29 (16 déc.)"; /* même numéro que VERSION dans sw.js */
 S.flags = load("qh-flags", {});
 const GEO_ST = { villes: "Villes", relief: "Relief et eau", frontieres: "Frontières", population: "Population", economie: "Économie" };
 const byId = id => S.countries.find(c => c.id === id);
@@ -1192,7 +1214,7 @@ function exClick(e){
 /* ---------- frises ---------- */
 function renderFrisesTab(){
   const row = c => `
-    <button class="country" data-act="frise" data-country="${esc(c.id)}"><span class="flag" aria-hidden="true">${esc(c.flag||"🏳️")}</span><span><span class="nm">${esc(c.name)}</span><br><span class="sub">${(n => `${n} date${n > 1 ? "s" : ""} clé${n > 1 ? "s" : ""}`)(friseEvents(c).length)}</span></span><span class="step">›</span></button>`;
+    <button class="country" data-act="frise" data-country="${esc(c.id)}"><span class="flag" aria-hidden="true">${esc(c.flag||"🏳️")}</span><span><span class="nm">${esc(c.name)}</span><br><span class="sub">${(n => `${n} date${n > 1 ? "s" : ""} clé${n > 1 ? "s" : ""}`)((c.frise && c.frise.length) || friseEvents(c).length)}</span></span><span class="step">›</span></button>`;
   $("#frises-body").innerHTML = `<div class="countries">${doneC().map(row).join("")}</div>` +
     (soonC().length ? `<span class="eyebrow" style="margin-top:6px">À venir</span><div class="countries">${soonC().map(row).join("")}</div>` : "");
 }
@@ -1218,8 +1240,24 @@ function friseEvents(c, all){
   }
   return out.sort((a,b) => a.y - b.y);
 }
+function openHistoire(c){
+  const jc = x => esc(String(x)).replace(/J\.-C\./g, "J.\u2011C.");
+  const html = `
+    <div class="hi-brief"><div class="ey">En bref</div>${(c.resume||[]).map(p => `<p>${esc(p)}</p>`).join("")}</div>
+    ${(c.periods||[]).map(p => `
+      <section class="hi-per" style="--pc:${esc(p.c||"var(--pc1)")}">
+        <header><i></i><b>${esc(p.n)}</b><span>${jc(p.r||"")}</span></header>
+        ${p.d ? `<div class="hi-pd">${esc(p.d)}</div>` : ""}
+        ${c.frise.filter(e => e.per === p.id).map(e => `<div class="hi-ev${e.k ? " k" : ""}">
+          <span class="y${String(e.ds).length > 6 ? " l" : ""}">${jc(e.ds)}</span><span class="r"></span>
+          <span class="c"><strong>${esc(e.t)}</strong>${esc(e.s)}</span>
+        </div>`).join("")}
+      </section>`).join("")}`;
+  openSheet(c.ht || `${c.flag||""} Histoire de ${c.name}`, html);
+}
 function openFrise(cid, all, replace){
   const c = byId(cid); if(!c) return;
+  if(c.frise && c.frise.length) return openHistoire(c);
   const evs = friseEvents(c, all), total = eventsOf((c.questions||[]).map(q => ({...q, cid:c.id}))).length;
   const groups = (c.periods||[]).map((p, i) => ({ p, i, evs: evs.filter(e => e.per === p.id) })).filter(g => g.evs.length);
   const pc = i => `--pc:var(--pc${(i % 6) + 1})`;
