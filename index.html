@@ -477,7 +477,7 @@ function yearQs(c){
 }
 const qsOf = c => [...(c.questions||[]), ...yearQs(c)];
 const allQ = () => S.countries.flatMap(c => qsOf(c).map(q => ({...q, cid:c.id})));
-const APPV = "31 (16 déc.)"; /* même numéro que VERSION dans sw.js */
+const APPV = "32 (16 déc.)"; /* même numéro que VERSION dans sw.js */
 S.flags = load("qh-flags", {});
 const GEO_ST = { villes: "Villes", relief: "Relief et eau", frontieres: "Frontières", population: "Population", economie: "Économie" };
 const byId = id => S.countries.find(c => c.id === id);
@@ -1684,7 +1684,7 @@ function openFlags(){
 /* ---------- réglages ---------- */
 function openSettings(){
   const row = c => { const soon = isSoon(c); return `<div class="prow" data-cid="${esc(c.id)}"><span class="flag" aria-hidden="true">${esc(c.flag||"🏳️")}</span>
-    <span><span class="nm">${esc(c.name)}</span><br><span class="muted small">${pl(qsOf(c).length, "question")}</span></span>
+    <span class="nm">${esc(c.name)}</span>
     <span class="seg" role="group" aria-label="Statut de ${esc(c.name)}"><button data-act="set-statut" data-country="${esc(c.id)}" data-v="visite" aria-pressed="${!soon}">Visité</button><button data-act="set-statut" data-country="${esc(c.id)}" data-v="prevu" aria-pressed="${soon}">À venir</button></span><span class="grip" aria-label="Déplacer ${esc(c.name)}" role="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h.01M16 6h.01M8 12h.01M16 12h.01M8 18h.01M16 18h.01"/></svg></span></div>`; };
   openSheet("Réglages", `
     <details class="fold"><summary>Mes pays<span>${S.countries.length}</span></summary><div class="stack" style="gap:4px">
