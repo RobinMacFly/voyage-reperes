@@ -334,6 +334,29 @@ a{color:var(--lapis)}
 .hi-ev .c{margin:4px 0;padding:9px 11px;border-radius:12px;font-size:.85rem;line-height:1.4;background:color-mix(in srgb,var(--pc) 11%,var(--surface))}
 .hi-ev.k .c{background:color-mix(in srgb,var(--pc) 24%,var(--surface))}
 .hi-ev .c strong{display:block;font-size:.94rem;font-weight:700;margin-bottom:2px;line-height:1.3}
+/* Fiche d'un événement */
+.hi-ev.f .c{cursor:pointer;position:relative;padding-right:24px}
+.hi-ev.f .c::after{content:"›";position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:1.1rem}
+button.hi-ev{all:unset;display:grid;grid-template-columns:64px 18px minmax(0,1fr);width:100%;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button.hi-ev:focus-visible .c{outline:2px solid var(--pc);outline-offset:1px}
+.fi{--pct:var(--pc)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fi{--pct:color-mix(in srgb,var(--pc) 55%,#fff)}}
+:root[data-theme="dark"] .fi{--pct:color-mix(in srgb,var(--pc) 55%,#fff)}
+.fi-pill{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;font-weight:600;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--pc) 16%,var(--surface));color:var(--pct)}
+.fi-pill i{width:8px;height:8px;border-radius:3px;background:var(--pc)}
+.fi-d{font-family:var(--f-display);font-size:2rem;font-weight:700;line-height:1.1;margin:12px 0 2px;color:var(--pct)}
+.fi-d.l{font-size:1.4rem}
+.fi-t{font-family:var(--f-display);font-size:1.2rem;font-weight:700;line-height:1.3;margin:0 0 10px}
+.fi p{margin:0 0 10px;font-size:.92rem;line-height:1.55}
+.fi-why{margin:14px 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--pc) 13%,var(--surface));border-left:4px solid var(--pc)}
+.fi-why b{display:block;font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--pct);margin-bottom:4px}
+.fi-why span{font-size:.9rem;line-height:1.5}
+.fi .eyebrow{display:block;margin:14px 0 6px}
+.fi-nav{display:flex;gap:8px;margin-top:16px}
+.fi-nav button{flex:1;min-width:0;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit;font-size:.8rem;line-height:1.3}
+.fi-nav button:last-child{text-align:right}
+.fi-nav button small{display:block;color:var(--muted);font-size:.72rem}
+.fi-nav button[disabled]{visibility:hidden}
 /* Réglages : même fenêtre que les autres applis voyage (modèle : Stats) */
 .sheet.mdl{justify-content:flex-start;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 48px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:none;border:0;border-radius:0}
 .sheet.mdl .scrim{background:rgba(0,0,0,.45)}
@@ -396,7 +419,7 @@ a{color:var(--lapis)}
 <nav class="bnav" id="bnav" aria-label="Onglets">
   <button type="button" data-tab="quiz" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><circle cx="12" cy="17" r=".6"/></svg><span>Quiz</span></button>
   <button type="button" data-tab="prog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg><span>Progrès</span></button>
-  <button type="button" data-tab="frises"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><circle cx="6" cy="12" r="2"/><circle cx="13" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M6 8V5M13 8V4M19 8V6"/></svg><span>Frises</span></button>
+  <button type="button" data-tab="frises"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><circle cx="6" cy="12" r="2"/><circle cx="13" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M6 8V5M13 8V4M19 8V6"/></svg><span>Révision</span></button>
   <button type="button" data-tab="pays"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span>Questions</span></button>
 </nav>
 
@@ -446,7 +469,7 @@ function yearQs(c){
 }
 const qsOf = c => [...(c.questions||[]), ...yearQs(c)];
 const allQ = () => S.countries.flatMap(c => qsOf(c).map(q => ({...q, cid:c.id})));
-const APPV = "29 (16 déc.)"; /* même numéro que VERSION dans sw.js */
+const APPV = "30 (16 déc.)"; /* même numéro que VERSION dans sw.js */
 S.flags = load("qh-flags", {});
 const GEO_ST = { villes: "Villes", relief: "Relief et eau", frontieres: "Frontières", population: "Population", economie: "Économie" };
 const byId = id => S.countries.find(c => c.id === id);
@@ -536,7 +559,7 @@ function counts(qs){
 /* ---------- menu ---------- */
 function toggleMenu(){}
 /* ---------- onglets ---------- */
-const TABS = { quiz: "Quiz", prog: "Progrès", frises: "Frises", pays: "Questions" };
+const TABS = { quiz: "Quiz", prog: "Progrès", frises: "Révision", pays: "Questions" };
 S.tab = "quiz";
 function setTab(t){
   S.tab = t;
@@ -723,7 +746,7 @@ function renderMaps(){
 function renderTop(){
   if(!S.loaded) return;
   const n = doneC().length, soon = soonC().length, qs = doneQ(), ct = counts(qs), st = statOf(qs);
-  $("#h-eyebrow").textContent = !n ? "Carnet de route" : S.tab === "frises" ? "Les grandes dates de chaque pays" : `${n} pays traversés${soon ? ` · ${soon} à venir` : ""}`;
+  $("#h-eyebrow").textContent = !n ? "Carnet de route" : S.tab === "frises" ? "L’histoire de chaque pays" : `${n} pays traversés${soon ? ` · ${soon} à venir` : ""}`;
   if(!n || S.tab !== "prog"){ $("#strip").innerHTML = ""; return; }
   const w = v => ct.n ? (v / ct.n * 100).toFixed(2) : 0;
   const bars = [["s1", ct.acq], ["s2", ct.enc], ["s4", ct.nw]].filter(x => x[1] > 0).map(([k,v]) => `<i class="${k}" style="flex:${w(v)}"></i>`).join("");
@@ -1248,12 +1271,45 @@ function openHistoire(c){
       <section class="hi-per" style="--pc:${esc(p.c||"var(--pc1)")}">
         <header><i></i><b>${esc(p.n)}</b><span>${jc(p.r||"")}</span></header>
         ${p.d ? `<div class="hi-pd">${esc(p.d)}</div>` : ""}
-        ${c.frise.filter(e => e.per === p.id).map(e => `<div class="hi-ev${e.k ? " k" : ""}">
+        ${c.frise.map((e, i) => [e, i]).filter(([e]) => e.per === p.id).map(([e, i]) => { const tag = e.fiche ? "button" : "div"; return `<${tag} class="hi-ev${e.k ? " k" : ""}${e.fiche ? " f" : ""}"${e.fiche ? ` type="button" data-act="fiche" data-country="${esc(c.id)}" data-i="${i}"` : ""}>
           <span class="y${String(e.ds).length > 6 ? " l" : ""}">${jc(e.ds)}</span><span class="r"></span>
           <span class="c"><strong>${esc(e.t)}</strong>${esc(e.s)}</span>
-        </div>`).join("")}
+        </${tag}>`; }).join("")}
       </section>`).join("")}`;
   openSheet(c.ht || `${c.flag||""} Histoire de ${c.name}`, html);
+}
+function openFiche(cid, i, replace){
+  const c = byId(cid); if(!c || !c.frise) return;
+  const list = c.frise.map((e, k) => [e, k]).filter(([e]) => e.fiche);
+  const pos = list.findIndex(([, k]) => k === +i); if(pos < 0) return;
+  const e = c.frise[+i], f = e.fiche, p = (c.periods||[]).find(x => x.id === e.per) || {};
+  const jc = x => esc(String(x)).replace(/J\.-C\./g, "J.‑C.");
+  const prev = list[pos - 1], next = list[pos + 1];
+  const nav = (x, dir) => `<button type="button" ${x ? `data-act="fiche-go" data-country="${esc(c.id)}" data-i="${x[1]}"` : "disabled"}><small>${dir}</small>${x ? `${jc(x[0].ds)} · ${esc(x[0].t)}` : ""}</button>`;
+  const html = `<div class="fi" style="--pc:${esc(p.c||"var(--pc1)")}">
+    <span class="fi-pill"><i></i>${esc(p.n||"")}</span>
+    <div class="fi-d${String(e.ds).length > 8 ? " l" : ""}">${jc(e.ds)}</div>
+    <h3 class="fi-t">${esc(e.t)}</h3>
+    ${(f.p||[]).map(x => `<p>${esc(x)}</p>`).join("")}
+    ${f.why ? `<div class="fi-why"><b>Pourquoi c'est important</b><span>${esc(f.why)}</span></div>` : ""}
+    ${f.lieu && isFinite(f.lieu.lat) ? `<span class="eyebrow">Où c'est</span><div class="minimap">${miniMapSVG({ p: f.lieu }, c)}<p>${esc(f.lieu.n)}</p></div>` : ""}
+    ${f.w ? `<p class="muted small" id="fi-photo" data-k="${esc(c.id + ":" + i)}" style="margin-top:12px">Chargement de la photo…</p>` : ""}
+    <div class="fi-nav">${nav(prev, "‹ Précédent")}${nav(next, "Suivant ›")}</div>
+  </div>`;
+  openSheet(c.ht || `${c.flag||""} Histoire de ${c.name}`, html, body => { body.scrollTop = 0; fillFichePhoto(c.id + ":" + i, f); }, { replace });
+}
+async function fillFichePhoto(k, f){
+  const key = "f:" + k, cached = WIKI[key];
+  let info = cached && (cached.info || Date.now() - cached.at < 3*DAY) ? cached.info : undefined, err = "";
+  if(info === undefined){
+    try{
+      info = await byTitle(f.w) || await bySearch(f.w) || (f.lieu ? await bySearch(f.lieu.n.split(/[(,]/)[0]) : null);
+      WIKI[key] = { info, at: Date.now() }; save("qh-wiki2", WIKI);
+    }catch(x){ info = null; err = String(x && x.message || x); }
+  }
+  const box = $("#fi-photo"); if(!box || box.dataset.k !== k) return;
+  if(!info){ box.textContent = err ? (navigator.onLine === false ? "Photo indisponible hors connexion." : "La photo n'a pas pu être chargée.") : "Pas de photo trouvée sur Wikipédia."; return; }
+  box.outerHTML = `<figure class="wiki" style="margin-top:12px"><img class="ph" src="${esc(info.src)}" alt="${esc(info.title)}" onerror="this.parentElement.remove()"><figcaption>${esc(info.title)} · photo <a href="${esc(info.url)}" target="_blank" rel="noopener">Wikipédia</a></figcaption></figure>`;
 }
 function openFrise(cid, all, replace){
   const c = byId(cid); if(!c) return;
@@ -1680,6 +1736,8 @@ document.addEventListener("click", e => {
   else if(act === "frise") openFrise(t.dataset.country);
   else if(act === "frise-all") openFrise(t.dataset.country, true, true);
   else if(act === "frise-less") openFrise(t.dataset.country, false, true);
+  else if(act === "fiche") openFiche(t.dataset.country, t.dataset.i);
+  else if(act === "fiche-go") openFiche(t.dataset.country, t.dataset.i, true);
   else if(act === "detail") openDetail(t.dataset.q);
   else if(act === "flag") openFlag(t.dataset.q);
   else if(act === "flags") openFlags();
