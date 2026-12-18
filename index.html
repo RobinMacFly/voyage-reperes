@@ -465,11 +465,12 @@ function yearQs(c){
     const [text, y, expl] = q.yq;
     const rnd = seeded(hashStr(q.id));
     const sh = arr => { const a = arr.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    /* Choix proches dans le temps : plus l'événement est récent, plus l'écart est petit, pour que la réponse ne se devine pas. */
+    const f = y >= 1800 ? 1 : y >= 1000 ? 4 : 15, span = 14 * f, gap = Math.max(2, f);
     const ch = [y];
-    const ok = v => ch.every(x => Math.abs(x - v) >= 2) && v <= nowY && (y < 0) === (v < 0);
-    const span = Math.abs(y) < 1000 ? 300 : 120;
-    for(const v of sh([...new Set(years.filter(v => v !== y && Math.abs(v - y) <= span))])){ if(ch.length >= 4) break; if(ok(v)) ch.push(v); }
-    for(const dd of sh([-23,-11,-6,4,9,17,31,-40,13,-17,3,-3])){ if(ch.length >= 4) break; if(ok(y + dd)) ch.push(y + dd); }
+    const ok = v => ch.every(x => Math.abs(x - v) >= gap) && v <= nowY && (y < 0) === (v < 0);
+    for(const v of sh([...new Set(years.filter(v => v !== y && Math.abs(v - y) <= span))])){ if(ch.length >= 3) break; if(ok(v)) ch.push(v); }
+    for(const dd of sh([-9,-6,-4,-3,3,4,6,9,12,-12,7,-7])){ if(ch.length >= 4) break; if(ok(y + dd * f)) ch.push(y + dd * f); }
     if(ch.length < 4) continue;
     out.push({ id: "y-" + q.id, kind: "year", src: q.id, per: q.per, y, q: text, c: ch.map(fmtY), a: 0, e: expl, d: q.d, dt: [], p: q.p, w: q.w });
   }
@@ -477,7 +478,7 @@ function yearQs(c){
 }
 const qsOf = c => [...(c.questions||[]), ...yearQs(c)];
 const allQ = () => S.countries.flatMap(c => qsOf(c).map(q => ({...q, cid:c.id})));
-const APPV = "41 (17 déc.)"; /* même numéro que VERSION dans sw.js */
+const APPV = "42 (18 déc.)"; /* même numéro que VERSION dans sw.js */
 S.flags = load("qh-flags", {});
 const GEO_ST = { villes: "Villes", relief: "Relief et eau", frontieres: "Frontières", population: "Population", economie: "Économie" };
 const byId = id => S.countries.find(c => c.id === id);
@@ -797,11 +798,7 @@ function renderPaysTab(){
   else html = S.countries.filter(c => pool.some(q => q.cid === c.id)).map(c => `<div class="stack" style="gap:4px"><h2 class="h2">${esc(c.flag||"")} ${esc(c.name)}</h2>${block(c, pool.filter(q => q.cid === c.id))}</div>`).join("");
   $("#pays-body").innerHTML = `
     <div class="stack" style="gap:18px">${html}</div>
-    <div class="card mapcard">
-      <header><h3>Mon itinéraire</h3><span class="muted small">Touche une étape</span></header>
-      <div id="route-map">${routeSVG()}</div>
-      ${WORLD.state === "failed" ? `<p class="legend">Le fond de carte n'a pas pu se charger. Vérifie ta connexion.</p>` : ""}
-    </div>`;
+`;
 }
 function openCountries(){ closeAllSheets(); setTab("pays"); }
 
@@ -1644,7 +1641,7 @@ function openBackup(){
 }
 
 /* ---------- signalements ---------- */
-const FLAG_REASONS = ["Pas clair", "Erreur", "Explication insuffisante", "Choix de réponses bizarres", "Trop facile"];
+const FLAG_REASONS = ["Pas clair", "Erreur", "Explication insuffisante", "Choix de réponses bizarres", "Trop facile", "Pas intéressant"];
 function openFlag(qid){
   const q = allQ().find(x => x.id === qid); if(!q) return;
   openSheet("Signaler la question", `
