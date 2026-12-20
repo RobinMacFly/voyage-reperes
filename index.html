@@ -205,6 +205,13 @@ a{color:var(--lapis)}
 .links svg{width:22px;height:22px;stroke:var(--lapis);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .minimap{border-radius:12px;border:1px solid var(--line);overflow:hidden;background:var(--surface)}
 .minimap p{padding:10px 14px;font-size:.88rem}
+.vlist{display:flex;flex-direction:column;gap:6px}
+.vrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line,#e5e1d8);background:var(--surface,#fff);color:inherit;font:inherit}
+.vrow[aria-pressed="true"]{border-color:#2a9d8f;background:color-mix(in srgb,#2a9d8f 10%,var(--surface,#fff))}
+.vrow .vn{font-weight:700;display:flex;flex-direction:column;min-width:0}
+.vrow .vn small{font-weight:600;opacity:.6}
+.vrow .vf{margin-left:auto;font-size:.95rem;text-align:right;opacity:.85}
+.vrow .vok{color:#2a9d8f;font-weight:800}
 .retenir{border-left:4px solid var(--saffron,#e9c46a);background:color-mix(in srgb,#e9c46a 18%,var(--surface));border-radius:10px;padding:10px 12px}
 .retenir p{margin:4px 0 0;font-weight:600}
 .ficheBtn{width:100%;justify-content:flex-start;text-align:left}
@@ -482,7 +489,7 @@ function yearQs(c){
 }
 const qsOf = c => [...(c.questions||[]), ...yearQs(c)];
 const allQ = () => S.countries.flatMap(c => qsOf(c).map(q => ({...q, cid:c.id})));
-const APPV = "55 (20 déc.)"; /* même numéro que VERSION dans sw.js */
+const APPV = "56 (20 déc.)"; /* même numéro que VERSION dans sw.js */
 S.flags = load("qh-flags", {});
 const GEO_ST = { villes: "Villes", relief: "Relief et eau", frontieres: "Frontières", population: "Population", economie: "Économie" };
 const byId = id => S.countries.find(c => c.id === id);
@@ -490,12 +497,42 @@ S.statut = load("qh-statut", {});
 /* Confidentialité (15 déc. 2026) : l'ordre des étapes et les statuts ne sont plus dans pays.json (public),
    seulement dans ce téléphone (qh-order, qh-statut) et dans la sauvegarde. Un pays inconnu est « à venir ». */
 S.order = load("qh-order", []);
-const isSoon = c => !!c && (S.statut[c.id] ? S.statut[c.id] === "prevu" : (c.order == null || c.statut === "prevu"));
+const isSoon = c => !!c && S.vid === "tdm" && (S.statut[c.id] ? S.statut[c.id] === "prevu" : (c.order == null || c.statut === "prevu"));
 function migrateOrder(list){
   if(S.order.length || !list.some(c => c.order != null)) return;
   S.order = list.slice().sort((a,b) => (a.order||0) - (b.order||0)).map(c => c.id);
   for(const c of list) if(!S.statut[c.id]) S.statut[c.id] = c.statut === "prevu" ? "prevu" : "visite";
   save("qh-order", S.order); save("qh-statut", S.statut);
+}
+/* Voyages (20 déc. 2026) : le Tour du monde et les voyages précédents. La liste des voyages et leurs étapes
+   sont des données personnelles : elles restent dans ce téléphone (qh-voyages, qh-voyage) et dans la sauvegarde,
+   jamais dans pays.json. Chaque voyage a ses pays, donc ses questions, ses frises et ses statistiques ;
+   la progression d'une question est la même dans tous les voyages qui la contiennent. */
+S.all = [];
+S.voyages = load("qh-voyages", []);
+S.vid = load("qh-voyage", "tdm");
+const TDM = { id: "tdm", n: "Tour du monde", y: "2026-2027" };
+const voyageList = () => [TDM, ...S.voyages];
+const curVoyage = () => voyageList().find(v => v.id === S.vid) || TDM;
+function voyageCountries(){
+  const v = curVoyage();
+  if(v.id === "tdm"){
+    const other = new Set(S.voyages.flatMap(x => (x.r||[]).map(p => p.id)));
+    return sortByOrder(S.all.filter(c => S.order.includes(c.id) || !other.has(c.id)));
+  }
+  const seen = new Set(), out = [];
+  for(const p of (v.r||[])){
+    if(seen.has(p.id)) continue; seen.add(p.id);
+    out.push(S.all.find(c => c.id === p.id) || { id: p.id, name: p.n, flag: p.f, en: p.en, cap: p.cap, questions: [], periods: [], frise: [], placeholder: true });
+  }
+  return out;
+}
+function voyageCountriesFor(id){ const k = S.vid; S.vid = id; const l = voyageCountries(); S.vid = k; return l; }
+function applyVoyage(){ if(!voyageList().some(v => v.id === S.vid)) S.vid = "tdm"; S.countries = voyageCountries(); }
+function setVoyage(id){
+  S.vid = id; save("qh-voyage", id); applyVoyage();
+  S.quiz.country = "all"; S.quiz.period = "all"; S.quiz.cur = null; S.quiz.done = false; S.quiz.ahead = false; resetSession();
+  closeAllSheets(); renderAll();
 }
 function sortByOrder(list){
   const ix = id => { const i = S.order.indexOf(id); return i < 0 ? 1e6 : i; };
@@ -590,9 +627,9 @@ $("#bnav").addEventListener("click", e => { const b = e.target.closest("[data-ta
 
 /* ---------- données ---------- */
 function setCountries(list, persist){
-  S.countries = sortByOrder(list);
+  S.all = list; applyVoyage();
   S.loaded = true;
-  if(persist) save("qh-cache2", S.countries);
+  if(persist) save("qh-cache2", S.all);
   renderAll();
 }
 async function initData(){
@@ -759,7 +796,8 @@ function renderMaps(){
 function renderTop(){
   if(!S.loaded) return;
   const n = doneC().length, soon = soonC().length, qs = doneQ(), ct = counts(qs), st = statOf(qs);
-  $("#h-eyebrow").textContent = !n ? "Carnet de route" : S.tab === "frises" ? "L’histoire de chaque pays" : `${n} pays traversés${soon ? ` · ${soon} à venir` : ""}`;
+  const vy = curVoyage();
+  $("#h-eyebrow").textContent = vy.id !== "tdm" ? `${vy.n}${vy.y ? " · " + vy.y : ""} · ${pl(S.countries.length, "pays").replace("payss","pays")}` : !n ? "Carnet de route" : S.tab === "frises" ? "L’histoire de chaque pays" : `${n} pays traversés${soon ? ` · ${soon} à venir` : ""}`;
   if(!n || S.tab !== "prog"){ $("#strip").innerHTML = ""; return; }
   const w = v => ct.n ? (v / ct.n * 100).toFixed(2) : 0;
   const bars = [["s1", ct.acq], ["s2", ct.enc], ["s4", ct.nw]].filter(x => x[1] > 0).map(([k,v]) => `<i class="${k}" style="flex:${w(v)}"></i>`).join("");
@@ -1017,7 +1055,7 @@ function renderQuiz(){
   if(!S.countries.length){ box.innerHTML = `<div class="notice">${S.db ? "Ton carnet est vide pour l'instant. Ajoute le premier pays que tu traverses." : (STANDALONE ? "Les questions n'ont pas pu se charger. Vérifie ta connexion internet et rouvre l'appli." : "Ouvre cette page en étant connecté à Claude pour charger tes pays et tes questions.")}</div>${S.db ? `<button class="btn primary" style="margin-top:12px" data-act="add-country">Ajouter un pays</button>` : ""}`; return; }
   if(S.quiz.ex){ renderExercise(box); return; }
   if(S.quiz.done){ renderDone(box); return; }
-  if(!q){ box.innerHTML = `<div class="notice">Aucune question dans cette sélection.</div>`; return; }
+  if(!q){ box.innerHTML = `<div class="notice">${S.vid !== "tdm" && !S.countries.some(c => (c.questions||[]).length) ? `Les questions du voyage « ${esc(curVoyage().n)} » arrivent bientôt. En attendant, tu peux revenir au Tour du monde dans Réglages → Voyage.` : "Aucune question dans cette sélection."}</div>`; return; }
   const c = byId(q.cid), per = periodOf(c, q), a = S.quiz.answered;
   const order = S.quiz.order && S.quiz.order.length === q.c.length ? S.quiz.order : q.c.map((_,i) => i);
   const choices = order.map((i, pos) => {
@@ -1245,7 +1283,8 @@ function exClick(e){
 
 /* ---------- frises ---------- */
 function renderFrisesTab(){
-  const row = c => `
+  const row = c => c.placeholder ? `
+    <div class="country"><span class="flag" aria-hidden="true">${esc(c.flag||"🏳️")}</span><span><span class="nm">${esc(c.name)}</span><br><span class="sub">Frise à venir</span></span></div>` : `
     <button class="country" data-act="frise" data-country="${esc(c.id)}"><span class="flag" aria-hidden="true">${esc(c.flag||"🏳️")}</span><span><span class="nm">${esc(c.name)}</span><br><span class="sub">${(n => `${n} date${n > 1 ? "s" : ""} clé${n > 1 ? "s" : ""}`)((c.frise && c.frise.length) || friseEvents(c).length)}</span></span><span class="step">›</span></button>`;
   $("#frises-body").innerHTML = `<div class="countries">${doneC().map(row).join("")}</div>` +
     (soonC().length ? `<span class="eyebrow" style="margin-top:6px">À venir</span><div class="countries">${soonC().map(row).join("")}</div>` : "");
@@ -1609,7 +1648,7 @@ function openAddCountry(){
 
 /* ---------- sauvegarde ---------- */
 function exportCode(){
-  const json = JSON.stringify({ v: 1, sv: 2, at: Date.now(), srs: S.srs, statut: S.statut, order: S.order.length ? S.order : S.countries.map(c => c.id), streak: S.streak, flags: S.flags });
+  const json = JSON.stringify({ v: 1, sv: 2, at: Date.now(), srs: S.srs, statut: S.statut, order: S.order.length ? S.order : S.countries.map(c => c.id), streak: S.streak, flags: S.flags, voyages: S.voyages, voyage: S.vid });
   return "CARNET1:" + btoa(unescape(encodeURIComponent(json)));
 }
 function importCode(code){
@@ -1628,7 +1667,17 @@ function importCode(code){
   if(data.flags && typeof data.flags === "object"){ for(const [k, v] of Object.entries(data.flags)) if(!S.flags[k]) S.flags[k] = v; save("qh-flags", S.flags); }
   if(data.streak && +data.streak.best > S.streak.best){ S.streak.best = +data.streak.best; save("qh-streak", S.streak); }
   if(data.statut && typeof data.statut === "object"){ for(const [k, v] of Object.entries(data.statut)) if(v === "visite" || v === "prevu"){ if(S.statut[k] !== v) added++; S.statut[k] = v; } save("qh-statut", S.statut); }
-  if(Array.isArray(data.order) && data.order.length){ S.order = data.order.map(String); save("qh-order", S.order); S.countries = sortByOrder(S.countries); added++; }
+  if(Array.isArray(data.order) && data.order.length){ S.order = data.order.map(String); save("qh-order", S.order); added++; }
+  if(Array.isArray(data.voyages)){
+    for(const v of data.voyages){
+      if(!v || !v.id || v.id === "tdm" || !v.n || !Array.isArray(v.r)) continue;
+      const i = S.voyages.findIndex(x => x.id === v.id);
+      if(i < 0) S.voyages.push(v); else S.voyages[i] = v;
+      added++;
+    }
+    save("qh-voyages", S.voyages);
+  }
+  applyVoyage();
   return added;
 }
 function openBackup(){
@@ -1689,10 +1738,15 @@ function openSettings(){
   const row = c => { const soon = isSoon(c); return `<div class="prow" data-cid="${esc(c.id)}"><span class="flag" aria-hidden="true">${esc(c.flag||"🏳️")}</span>
     <span class="nm">${esc(c.name)}</span>
     <span class="seg" role="group" aria-label="Statut de ${esc(c.name)}"><button data-act="set-statut" data-country="${esc(c.id)}" data-v="visite" aria-pressed="${!soon}">Visité</button><button data-act="set-statut" data-country="${esc(c.id)}" data-v="prevu" aria-pressed="${soon}">À venir</button></span><span class="grip" aria-label="Déplacer ${esc(c.name)}" role="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h.01M16 6h.01M8 12h.01M16 12h.01M8 18h.01M16 18h.01"/></svg></span></div>`; };
+  const vrow = v => { const r = v.id === "tdm" ? null : [...new Set((v.r||[]).map(p => p.id))]; const on = v.id === S.vid;
+    return `<button class="vrow" data-act="voyage" data-v="${esc(v.id)}" aria-pressed="${on}"><span class="vn">${esc(v.n)}${v.y ? `<small>${esc(v.y)}</small>` : ""}</span><span class="vf">${r ? (v.r||[]).filter((p, i, a) => a.findIndex(x => x.id === p.id) === i).map(p => esc(p.f||"")).join(" ") : `${pl(voyageCountriesFor("tdm").length, "pays").replace("payss","pays")}`}</span>${on ? `<span class="vok">✓</span>` : ""}</button>`; };
   openSheet("Réglages", `
-    <details class="fold"><summary>Mes pays<span>${S.countries.length}</span></summary><div class="stack" style="gap:4px">
+    <div class="stack" style="gap:6px"><span class="eyebrow">Voyage</span>
+      <div class="vlist">${voyageList().map(vrow).join("")}</div>
+      <p class="muted small">Choisis le voyage à réviser : les questions, les frises et les statistiques ne montrent plus que ses pays. Ta progression est gardée pour chaque question.</p></div>
+    ${S.vid === "tdm" ? "" : "<!--"}<details class="fold"><summary>Mes pays<span>${S.countries.length}</span></summary><div class="stack" style="gap:4px">
       <p class="muted small">Passe un pays en « Visité » quand tu y arrives : ses questions rejoignent « Tous les pays », les statistiques et l'itinéraire. Pour changer l'ordre du voyage, fais glisser un pays avec la poignée ⋮⋮ à droite.</p>
-      <div id="order-list">${S.countries.map(row).join("")}</div></div></details>
+      <div id="order-list">${S.countries.map(row).join("")}</div></div></details>${S.vid === "tdm" ? "" : "-->"}
     <div class="setlinks">
       <button data-act="flags"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>Questions signalées (${Object.keys(S.flags).length})<small>À copier pour les envoyer à Claude</small></span></button>
       <button data-act="backup"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg><span>Sauvegarde<small>Exporter ou importer tes données</small></span></button>
@@ -1722,7 +1776,7 @@ function initOrderDrag(list){
     if(!drag || e.pointerId !== drag.id) return;
     drag.row.classList.remove("drag"); drag = null;
     S.order = [...list.querySelectorAll(".prow")].map(r => r.dataset.cid); save("qh-order", S.order);
-    S.countries = sortByOrder(S.countries); renderAll();
+    applyVoyage(); renderAll();
   };
   list.addEventListener("pointerup", end); list.addEventListener("pointercancel", end);
 }
@@ -1756,6 +1810,7 @@ document.addEventListener("click", e => {
   else if(act === "deeper") deeper(t.dataset.q, t);
   else if(act === "stats") setTab("prog");
   else if(act === "settings") openSettings();
+  else if(act === "voyage"){ if(t.dataset.v !== S.vid) setVoyage(t.dataset.v); else closeAllSheets(); }
   else if(act === "set-statut"){ S.statut[t.dataset.country] = t.dataset.v; save("qh-statut", S.statut); t.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === t))); resetSession(); renderAll(); }
   else if(act === "backup") openBackup();
   else if(act === "bk-copy"){
