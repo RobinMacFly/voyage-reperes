@@ -204,6 +204,9 @@ a{color:var(--lapis)}
 .links svg{width:22px;height:22px;stroke:var(--lapis);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .minimap{border-radius:12px;border:1px solid var(--line);overflow:hidden;background:var(--surface)}
 .minimap p{padding:10px 14px;font-size:.88rem}
+.retenir{border-left:4px solid var(--saffron,#e9c46a);background:color-mix(in srgb,#e9c46a 18%,var(--surface));border-radius:10px;padding:10px 12px}
+.retenir p{margin:4px 0 0;font-weight:600}
+.ficheBtn{width:100%;justify-content:flex-start;text-align:left}
 .pergroup{display:flex;flex-direction:column}
 .pergroup h3{font-size:.98rem;padding-top:10px}
 .pergroup .r{font-size:.8rem;color:var(--muted);font-weight:500;font-family:var(--f-body)}
@@ -478,7 +481,7 @@ function yearQs(c){
 }
 const qsOf = c => [...(c.questions||[]), ...yearQs(c)];
 const allQ = () => S.countries.flatMap(c => qsOf(c).map(q => ({...q, cid:c.id})));
-const APPV = "43 (19 déc.)"; /* même numéro que VERSION dans sw.js */
+const APPV = "44 (20 déc.)"; /* même numéro que VERSION dans sw.js */
 S.flags = load("qh-flags", {});
 const GEO_ST = { villes: "Villes", relief: "Relief et eau", frontieres: "Frontières", population: "Population", economie: "Économie" };
 const byId = id => S.countries.find(c => c.id === id);
@@ -1463,8 +1466,10 @@ function openDetail(qid){
     <div class="answerline"><span class="eyebrow">Réponse</span><p style="font-weight:600">${esc(q.c[q.a])}</p></div>
     ${STANDALONE ? `<div id="wiki-box" data-q="${esc(q.id)}" class="wiki"><div class="ph"></div><p class="muted small" style="padding:8px 12px">Chargement de la photo…</p></div>` : ""}
     <div class="prose">${md(q.d || q.e)}</div>
+    ${q.r ? `<div class="retenir"><span class="eyebrow">À retenir</span><p>${esc(q.r)}</p></div>` : ""}
     ${q.dt && q.dt.length ? `<div class="stack" style="gap:8px"><span class="eyebrow">Repères</span><ol class="timeline">${q.dt.map(([y,t]) => `<li><span class="y">${esc(y)}</span><span>${esc(t)}</span></li>`).join("")}</ol></div>` : ""}
-    ${q.p && isFinite(q.p.lat) ? `<div class="stack" style="gap:8px"><span class="eyebrow">Où c'est</span><div class="minimap"><div id="mini-map" data-q="${esc(q.id)}">${miniMapSVG(q, c)}</div><p>${esc(q.p.n)}</p></div></div>` : ""}
+    ${q.p && isFinite(q.p.lat) ? `<div class="stack" style="gap:8px"><span class="eyebrow">${q.pc ? "Sur la carte" : "Où c'est"}</span><div class="minimap"><div id="mini-map" data-q="${esc(q.id)}">${miniMapSVG(q, c)}</div><p>${esc(q.p.n)}${q.pc ? `<br><span class="muted">${esc(q.pc)}</span>` : ""}</p></div></div>` : ""}
+    ${(() => { const i = q.fr && c && c.frise ? c.frise.findIndex(e => e.t === q.fr && e.fiche) : -1; return i < 0 ? "" : `<button class="btn ficheBtn" type="button" data-act="fiche" data-country="${esc(c.id)}" data-i="${i}">📖 Voir la fiche · ${esc(c.frise[i].ds)} · ${esc(q.fr)}</button>`; })()}
     <div class="stack" style="gap:8px"><span class="eyebrow">Voir</span>${linksFor(q, c)}</div>
     ${STANDALONE ? "" : `<div class="stack" style="gap:10px">
       <span class="eyebrow">Aller plus loin</span>
