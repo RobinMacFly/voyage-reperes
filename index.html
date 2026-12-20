@@ -97,6 +97,7 @@ a{color:var(--lapis)}
 .btn.sm{min-height:36px;padding:8px 12px;font-size:.88rem}
 .btn:disabled{opacity:.5;cursor:default}
 .grow{flex:1}
+.qcard .row .btn{white-space:nowrap;padding:12px 14px;flex:1 1 auto;font-size:.95rem}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 4px 4px;scrollbar-width:none;margin-inline:-4px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 13px;min-height:34px;font-size:.88rem;white-space:nowrap}
@@ -481,7 +482,7 @@ function yearQs(c){
 }
 const qsOf = c => [...(c.questions||[]), ...yearQs(c)];
 const allQ = () => S.countries.flatMap(c => qsOf(c).map(q => ({...q, cid:c.id})));
-const APPV = "44 (20 déc.)"; /* même numéro que VERSION dans sw.js */
+const APPV = "45 (20 déc.)"; /* même numéro que VERSION dans sw.js */
 S.flags = load("qh-flags", {});
 const GEO_ST = { villes: "Villes", relief: "Relief et eau", frontieres: "Frontières", population: "Population", economie: "Économie" };
 const byId = id => S.countries.find(c => c.id === id);
