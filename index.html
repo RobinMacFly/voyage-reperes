@@ -496,7 +496,7 @@ function yearQs(c){
 }
 const qsOf = c => [...(c.questions||[]), ...yearQs(c)];
 const allQ = () => S.countries.flatMap(c => qsOf(c).map(q => ({...q, cid:c.id})));
-const APPV = "64 (21 déc.)"; /* même numéro que VERSION dans sw.js */
+const APPV = "65 (21 déc.)"; /* même numéro que VERSION dans sw.js */
 S.flags = load("qh-flags", {});
 const GEO_ST = { villes: "Villes", relief: "Relief et eau", frontieres: "Frontières", population: "Population", economie: "Économie" };
 const byId = id => S.countries.find(c => c.id === id);
@@ -1293,8 +1293,8 @@ function exClick(e){
 
 /* ---------- frises ---------- */
 function renderFrisesTab(){
-  const row = c => c.placeholder ? `
-    <div class="country"><span class="flag" aria-hidden="true">${esc(c.flag||"🏳️")}</span><span><span class="nm">${esc(c.name)}</span><br><span class="sub">Frise à venir</span></span></div>` : `
+  const row = c => (c.placeholder || (!(c.frise||[]).length && !(c.questions||[]).some(q => q.dt))) ? `
+    <div class="country"><span class="flag" aria-hidden="true">${esc(c.flag||"🏳️")}</span><span><span class="nm">${esc(c.name)}</span><br><span class="sub">${c.placeholder ? "Frise à venir" : "Pas de frise pour ce pays"}</span></span></div>` : `
     <button class="country" data-act="frise" data-country="${esc(c.id)}"><span class="flag" aria-hidden="true">${esc(c.flag||"🏳️")}</span><span><span class="nm">${esc(c.name)}</span><br><span class="sub">${(n => `${n} date${n > 1 ? "s" : ""} clé${n > 1 ? "s" : ""}`)((c.frise && c.frise.length) || friseEvents(c).length)}</span></span><span class="step">›</span></button>`;
   $("#frises-body").innerHTML = `<div class="countries">${doneC().map(row).join("")}</div>` +
     (soonC().length ? `<span class="eyebrow" style="margin-top:6px">À venir</span><div class="countries">${soonC().map(row).join("")}</div>` : "");
@@ -1678,6 +1678,13 @@ function importCode(code){
   if(data.streak && +data.streak.best > S.streak.best){ S.streak.best = +data.streak.best; save("qh-streak", S.streak); }
   if(data.statut && typeof data.statut === "object"){ for(const [k, v] of Object.entries(data.statut)) if(v === "visite" || v === "prevu"){ if(S.statut[k] !== v) added++; S.statut[k] = v; } save("qh-statut", S.statut); }
   if(Array.isArray(data.order) && data.order.length){ S.order = data.order.map(String); save("qh-order", S.order); added++; }
+  /* ajoute des pays à l'ordre du Tour du monde sans connaître l'ordre complet : {ids, before} */
+  if(data.orderInsert && Array.isArray(data.orderInsert.ids)){
+    const ids = data.orderInsert.ids.map(String);
+    S.order = S.order.filter(x => !ids.includes(x));
+    let i = S.order.indexOf(String(data.orderInsert.before || "")); if(i < 0) i = 0;
+    S.order.splice(i, 0, ...ids); save("qh-order", S.order); added++;
+  }
   if(Array.isArray(data.voyages)){
     for(const v of data.voyages){
       if(!v || !v.id || v.id === "tdm" || !v.n || !Array.isArray(v.r)) continue;
