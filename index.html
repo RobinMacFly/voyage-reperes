@@ -496,7 +496,7 @@ function yearQs(c){
 }
 const qsOf = c => [...(c.questions||[]), ...yearQs(c)];
 const allQ = () => S.countries.flatMap(c => qsOf(c).map(q => ({...q, cid:c.id})));
-const APPV = "63 (20 déc.)"; /* même numéro que VERSION dans sw.js */
+const APPV = "64 (21 déc.)"; /* même numéro que VERSION dans sw.js */
 S.flags = load("qh-flags", {});
 const GEO_ST = { villes: "Villes", relief: "Relief et eau", frontieres: "Frontières", population: "Population", economie: "Économie" };
 const byId = id => S.countries.find(c => c.id === id);
@@ -1695,7 +1695,7 @@ function openBackup(){
   openSheet("Sauvegarde", `
     <p class="bkintro">Tes données sont enregistrées sur cet appareil, pour cette adresse. Pour les transférer vers une autre version de l'appli ou un autre téléphone, copie ton code de sauvegarde, puis colle-le dans « Importer » de l'autre côté.</p>
     <div class="bks"><span class="eyebrow">Exporter (${pl(n, "question")} suivie${n > 1 ? "s" : ""})</span>
-      <textarea id="bk-out" readonly rows="4">${esc(exportCode())}</textarea>
+      <textarea id="bk-out" readonly rows="5">${esc("Sauvegarde Appli Repères - " + new Date().toLocaleDateString("fr-FR") + "\n\n" + exportCode())}</textarea>
       <button class="bkb pri" data-act="bk-copy">Copier le code</button>
       <p id="bk-copy-msg" class="bkmsg" role="status"></p></div>
     <div class="bks"><span class="eyebrow">Importer</span>
