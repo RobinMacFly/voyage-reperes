@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><title>0</title><pre id="o" style="white-space:pre-wrap;font:12px monospace"></pre>
+<script>
+const norm=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/œ/gi,"oe").replace(/’/g,"'").toLowerCase();
+const STOP=new Set("le la les l de du des d un une et a au aux en dans sur avec son sa ses the of and in on at with by an".split(" "));
+const W=t=>norm((t||"").replace(/\([^)]*\)/g,"")).split(/[^a-z0-9]+/).filter(w=>w&&!STOP.has(w));
+const WA=t=>norm(t).split(/[^a-z0-9]+/);
+const sim=(a,b)=>{a=W(a);b=W(b);return a.filter(x=>b.includes(x)).length/Math.max(a.length,b.length,1)};
+const sleep=m=>new Promise(r=>setTimeout(r,m));
+async function api(h,q,n=0){try{const r=await fetch(`https://${h}/w/api.php?origin=*&format=json&formatversion=2&${q}`);if(!r.ok)throw r.status;const j=await r.json();if(j.error)throw j.error.code;return j}catch(e){if(n>5)throw e;await sleep(2000*(n+1));return api(h,q,n+1)}}
+const E=encodeURIComponent,VAGUE=/^(autoportrait|sans titre|composition|composition abstraite|nature morte|peinture|portrait|fleurs|paysage|tete|crucifixion|annette|diego|femme)( \(.*\))?$/;
+const P="action=query&prop=description|pageimages|extracts|langlinks|pageprops&piprop=name&pilicense=any&pilimit=10&exintro=1&explaintext=1&exsentences=3&exlimit=10&lllang=en&lllimit=50&ppprop=wikibase_item";
+function ok(o,p){const d=norm(p.description),x=norm(p.extract),who=W(o.a).filter(w=>w.length>3&&!["ancien","jeune","anonyme","atelier"].includes(w));
+ if(/^(peintre|artiste|graveur|sculpteur|page d'homonymie|liste|family name|.*\bpainter\b.*\(\d)/.test(d)||/^liste/.test(norm(p.title)))return false;
+ const all=WA(p.description+" "+(p.extract||""));if(who.length?!who.some(w=>all.includes(w)):!/tableau|peinture|fresque|icone|miniature|retable|painting|fresco|papyrus|manuscri/.test(d+x))return false;
+ return /tableau|peinture|toile|huile|fresque|icone|miniature|retable|polyptyque|triptyque|oeuvre|serie|painting|fresco|altarpiece|work|gravure|aquarelle|dessin|panneau|portrait|picture|watercolou?r/.test(d+" "+x)}
+const yr=(o,p)=>{const y=(o.y.match(/\d{3,4}/)||[])[0],l=((p.extract||"")+" "+(p.description||"")).match(/\b1\d{3}\b|\b20\d\d\b/g);if(!y||!l)return"";return l.some(z=>Math.abs(z-y)<=12)?"":"?"+l[0]};
+function best(o,pg,min=.6){let b=null,t=0;for(const p of pg){const s=sim(o.t,p.title);if(s>t&&ok(o,p)){t=s;b=p}}return t>=min?{p:b,s:t}:null}
+const pages=j=>(j.query&&j.query.pages)||[];
+async function one(o){const v=VAGUE.test(norm(o.t)),a=o.a=="Anonyme"?"":o.a;if(v)return null;
+ let f=best(o,pages(await api("fr.wikipedia.org",P+"&generator=search&gsrlimit=6&gsrsearch="+E(o.t+" "+a))));let en=null,s=f?f.s:0;
+ if(f&&f.p.pageimage)return{l:"f",t:f.p.title,s,q:yr(o,f.p)};
+ if(f&&f.p.langlinks)en=f.p.langlinks[0].title;
+ if(!f){const j=await api("www.wikidata.org","action=query&list=search&srlimit=6&srsearch="+E(o.t+" "+a));const ids=(j.query.search||[]).map(x=>x.title).filter(x=>/^Q/.test(x));
+  if(ids.length){const k=await api("www.wikidata.org","action=wbgetentities&props=labels|aliases|descriptions|sitelinks&languages=fr|en&sitefilter=frwiki|enwiki&ids="+ids.join("|"));
+   let t=.59,b=null;for(const x of Object.values(k.entities)){const sl=x.sitelinks||{};if(!sl.frwiki&&!sl.enwiki)continue;const names=[x.labels&&x.labels.fr,x.labels&&x.labels.en,...((x.aliases||{}).fr||[]),...((x.aliases||{}).en||[])].filter(Boolean).map(z=>z.value);const m=Math.max(0,...names.map(n=>sim(o.t,n)));const de=Object.values(x.descriptions||{}).map(z=>z.value).join(" ");const who=W(o.a).filter(w=>w.length>3&&w!="anonyme");if(/peintre|painter \(/.test(norm(de))&&!/tableau|peinture|painting/.test(norm(de)))continue;if(m>t&&(who.length?who.some(w=>WA(de).includes(w)):/tableau|peinture|painting|fresque|fresco|icon/.test(norm(de)))){t=m;b=sl}}
+   if(b){s=t;if(b.frwiki)f={p:pages(await api("fr.wikipedia.org",P+"&titles="+E(b.frwiki.title)))[0],s:t};if(b.enwiki)en=b.enwiki.title}}}
+ if(f&&f.p.pageimage)return{l:"f",t:f.p.title,s,q:yr(o,f.p)};
+ if(!en&&!f){const g=best(o,pages(await api("en.wikipedia.org",P+"&generator=search&gsrlimit=6&gsrsearch="+E(o.t+" "+a))));if(g){en=g.p.title;s=g.s}}
+ if(en){const p=pages(await api("en.wikipedia.org",P+"&redirects=1&titles="+E(en)))[0];if(p&&!p.missing&&(p.pageimage||!f))return{l:p.pageimage?"e":"E",t:p.title,s,q:yr(o,p)}}
+ return f?{l:"F",t:f.p.title,s,q:yr(o,f.p)}:null}
+(async()=>{const j=await(await fetch("peintures.json")).json();const L=j.oeuvres.map(([id,t,a,y,li])=>({id:id.slice(1),t,a,y,li})),R=[],ko=[];let i=0,n=0;
+ await Promise.all([...Array(6)].map(async()=>{while(i<L.length){const k=i++,o=L[k];try{R[k]=await one(o)}catch(e){ko.push(o.id)}document.title=++n}}));
+ const A=[...new Set(L.filter((o,k)=>!R[k]).map(o=>o.a))].filter(a=>a!="Anonyme"),AR={};
+ for(let k=0;k<A.length;k+=20){const q=await api("fr.wikipedia.org","action=query&redirects=1&prop=description&titles="+E(A.slice(k,k+20).join("|"))),r={};for(const x of[...(q.query.normalized||[]),...(q.query.redirects||[])])r[x.from]=x.to;const pg=pages(q);for(const a of A.slice(k,k+20)){let t=a;while(r[t])t=r[t];const p=pg.find(x=>x.title==t);if(!p||p.missing||!/peint|artist|plasticien|graveur|dessinat|sculpt|illustrat|architecte/.test(norm(p.description)))AR[a]=p&&!p.missing?"? "+p.title+" / "+p.description:"-"}}
+ for(const a of Object.keys(AR)){const g=pages(await api("fr.wikipedia.org","action=query&generator=search&gsrlimit=3&prop=description&gsrsearch="+E(a+" peintre"))).find(p=>sim(a,p.title)>=.5&&/peint|artist|plasticien/.test(norm(p.description)));if(g){AR[a]="f "+g.title;continue}const h=pages(await api("en.wikipedia.org","action=query&generator=search&gsrlimit=3&prop=description&gsrsearch="+E(a+" painter"))).find(p=>sim(a,p.title)>=.5&&/paint|artist/.test(norm(p.description)));if(h)AR[a]+=" | e "+h.title}
+ const c={};R.forEach(r=>c[r?r.l:"-"]=(c[r?r.l:"-"]||0)+1);
+ const line=(o,r)=>o.id+r.l+(r.t==o.t?"=":r.t)+(r.s<.8?" ~"+r.s.toFixed(1):"")+r.q;
+ document.getElementById("o").textContent=JSON.stringify(c)+" ko:"+ko+"\nARTISTES\n"+Object.entries(AR).map(x=>x.join(" > ")).join("\n")+"\nIDENTIQUES "+["f","e","E","F"].map(l=>l+":"+L.filter((o,k)=>R[k]&&R[k].l==l&&R[k].t==o.t&&!R[k].q).map(o=>o.id)).join("\n")+"\nAUTRES\n"+L.map((o,k)=>R[k]&&(R[k].t!=o.t||R[k].q)?line(o,R[k]):0).filter(Boolean).join(";")+"\nFIN";document.title="FIN"})()
+</script>
