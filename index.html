@@ -49,7 +49,7 @@ html,body{background:var(--bg)}
 body{color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 .app{max-width:640px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:12px calc(96px + env(safe-area-inset-bottom,0px))}
-.bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right))}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--surface);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right))}
 .bnav button{border:0;background:none;border-radius:12px;min-height:52px;padding:4px 0;display:grid;justify-items:center;gap:2px;color:var(--muted);font-size:11.5px;letter-spacing:-.01em}
 .bnav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .bnav button.on{color:var(--lapis);font-weight:700}
@@ -275,6 +275,32 @@ a{color:var(--lapis)}
 .w3 span{display:block;font-size:.84rem;color:var(--muted);line-height:1.3;margin-top:4px}
 .done{display:flex;flex-direction:column;gap:12px;text-align:left}
 .done .big{font-family:var(--f-display);font-size:1.3rem;font-weight:800;background:none;color:inherit;padding:0;border-radius:0}
+/* Peintures */
+#v-art{gap:12px}
+.art-q{position:relative}
+.art-q svg{position:absolute;left:14px;top:13px;width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.art-q input{width:100%;height:46px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;padding:0 14px 0 42px;-webkit-appearance:none;appearance:none}
+.art-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px}
+.art-h h2{font-size:1.2rem}.art-h span{font-size:.82rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.art-g{display:flex;flex-direction:column;gap:8px}
+.art-g + .art-g{margin-top:10px}
+.art-list{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.art-r{width:100%;border:0;background:none;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto 10px;gap:10px;align-items:center;padding:13px 14px;position:relative;color:var(--ink)}
+.art-r.fl{grid-template-columns:30px minmax(0,1fr) auto 10px}
+.art-r + .art-r::before,.art-o + .art-o::before{content:"";position:absolute;top:0;right:0;left:14px;height:1px;background:var(--line)}
+.art-r.fl + .art-r.fl::before{left:54px}
+.art-r .flag{font-size:1.5rem;line-height:1}
+.art-r b{display:block;font-weight:650;line-height:1.3}
+.art-r small{display:block;font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.art-r .c{font-size:.82rem;font-weight:700;color:var(--muted);background:var(--surface2);border-radius:999px;padding:3px 10px;font-variant-numeric:tabular-nums}
+.art-r .c.v{background:var(--good-soft);color:var(--good)}
+.art-r .go{color:var(--muted)}
+.art-o{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 30px;gap:12px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:12px 14px;color:var(--ink)}
+.art-o b{display:block;font-weight:700;line-height:1.3}
+.art-o small{display:block;font-size:.86rem;color:var(--muted);line-height:1.4;margin-top:1px}
+.art-o .w{color:var(--lapis);font-weight:600}.art-o .d{color:var(--bad)}
+.art-o .k{width:28px;height:28px;border-radius:50%;border:2px solid var(--land-line);display:grid;place-items:center;color:transparent;font-weight:800;font-size:.9rem}
+.art-o[aria-pressed="true"] .k{background:#2a9d8f;border-color:#2a9d8f;color:#fff}
 /* Statistiques */
 .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .kpis div{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px}
@@ -440,6 +466,15 @@ button.hi-ev:focus-visible .c{outline:2px solid var(--pc);outline-offset:1px}
   <section class="view" id="v-pays" hidden>
     <div id="pays-body" class="stack" style="gap:14px"></div>
   </section>
+  <section class="view" id="v-art" hidden>
+    <div class="art-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="art-q" type="search" placeholder="Tableau, artiste, musée, ville" aria-label="Chercher une peinture" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+    <div class="filters">
+      <div class="chips" id="art-cont" role="group" aria-label="Choisir un continent"></div>
+      <div class="chips" id="art-pays" role="group" aria-label="Choisir un pays"></div>
+      <p class="selinfo" id="art-info"></p>
+    </div>
+    <div id="art-body"><div class="skeleton"></div></div>
+  </section>
 </div>
 
 <nav class="bnav" id="bnav" aria-label="Onglets">
@@ -447,6 +482,7 @@ button.hi-ev:focus-visible .c{outline:2px solid var(--pc);outline-offset:1px}
   <button type="button" data-tab="prog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg><span>Progrès</span></button>
   <button type="button" data-tab="frises"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><circle cx="6" cy="12" r="2"/><circle cx="13" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M6 8V5M13 8V4M19 8V6"/></svg><span>Révision</span></button>
   <button type="button" data-tab="pays"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span>Questions</span></button>
+  <button type="button" data-tab="art"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="m6.5 16.5 4-5 3 3.5 2-2 2.5 3.5z"/><circle cx="15.5" cy="8.8" r="1.2"/></svg><span>Peintures</span></button>
 </nav>
 
 <div id="sheet-root"></div>
@@ -496,7 +532,7 @@ function yearQs(c){
 }
 const qsOf = c => [...(c.questions||[]), ...yearQs(c)];
 const allQ = () => S.countries.flatMap(c => qsOf(c).map(q => ({...q, cid:c.id})));
-const APPV = "65 (21 déc.)"; /* même numéro que VERSION dans sw.js */
+const APPV = "66 (22 déc.)"; /* même numéro que VERSION dans sw.js */
 S.flags = load("qh-flags", {});
 const GEO_ST = { villes: "Villes", relief: "Relief et eau", frontieres: "Frontières", population: "Population", economie: "Économie" };
 const byId = id => S.countries.find(c => c.id === id);
@@ -619,7 +655,7 @@ function counts(qs){
 /* ---------- menu ---------- */
 function toggleMenu(){}
 /* ---------- onglets ---------- */
-const TABS = { quiz: "Quiz", prog: "Progrès", frises: "Révision", pays: "Questions" };
+const TABS = { quiz: "Quiz", prog: "Progrès", frises: "Révision", pays: "Questions", art: "Peintures" };
 S.tab = "quiz";
 function setTab(t){
   S.tab = t;
@@ -629,6 +665,7 @@ function setTab(t){
   renderTop();
   if(t === "prog") renderProg();
   if(t === "frises") renderFrisesTab();
+  if(t === "art") openArt();
   $(t === "pays" ? "#v-pays" : "#v-quiz").prepend($(".filters"));
   if(t === "pays") renderFilters();
   window.scrollTo(0, 0);
@@ -807,6 +844,7 @@ function renderTop(){
   if(!S.loaded) return;
   const n = doneC().length, soon = soonC().length, qs = doneQ(), ct = counts(qs), st = statOf(qs);
   const vy = curVoyage();
+  if(S.tab === "art"){ artEyebrow(); $("#strip").innerHTML = ""; return; }
   $("#h-eyebrow").textContent = vy.id !== "tdm" ? `${vy.n}${vy.y ? " · " + vy.y : ""} · ${pl(S.countries.length, "pays").replace("payss","pays")}` : !n ? "Carnet de route" : S.tab === "frises" ? "L’histoire de chaque pays" : `${n} pays traversés${soon ? ` · ${soon} à venir` : ""}`;
   if(!n || S.tab !== "prog"){ $("#strip").innerHTML = ""; return; }
   const w = v => ct.n ? (v / ct.n * 100).toFixed(2) : 0;
@@ -1656,9 +1694,85 @@ function openAddCountry(){
     });
 }
 
+/* ---------- peintures (livre des 1001 peintures) ----------
+   peintures.json : lieux = [continent, pays, ville, musée, info] ; oeuvres = [id, titre, artiste, date, lieu, vérifié, note].
+   Les identifiants (w1 à w989) ne changent jamais : les œuvres vues sont dans ce téléphone (qh-vues) et la sauvegarde. */
+S.vues = load("qh-vues", {});
+S.art = { cont: "Tous", pays: "", q: "", d: null };
+const ART_C = ["Océanie", "Asie", "Amérique du Nord", "Europe", "Amérique du Sud", "Afrique", "Non localisées"];
+const ART_F = {"Royaume-Uni":"GB","États-Unis":"US","Italie":"IT","France":"FR","Allemagne":"DE","Espagne":"ES","Autriche":"AT","Australie":"AU","Russie":"RU","Suède":"SE","Belgique":"BE","Pays-Bas":"NL","Suisse":"CH","Vatican":"VA","Canada":"CA","Norvège":"NO","Japon":"JP","Pologne":"PL","Danemark":"DK","Brésil":"BR","Mexique":"MX","Hongrie":"HU","Égypte":"EG","Inde":"IN","Bolivie":"BO","Argentine":"AR","Syrie":"SY","Taïwan":"TW","Géorgie":"GE","Équateur":"EC","Uruguay":"UY","Grèce":"GR","Finlande":"FI","Estonie":"EE","Afrique du Sud":"ZA","Tchéquie":"CZ","Israël":"IL"};
+const artFlag = p => ART_F[p] ? String.fromCodePoint(...[...ART_F[p]].map(x => 127397 + x.charCodeAt(0))) : p === "Collections privées" ? "🔒" : "🖼️";
+const artNorm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/gi, "oe").replace(/’/g, "'").toLowerCase();
+const artMap = (list, key) => { const m = new Map(); for(const o of list){ const k = key(o); m.has(k) ? m.get(k).push(o) : m.set(k, [o]); } return m; };
+const artAlpha = (a, b) => a[0].localeCompare(b[0], "fr");
+const artSeen = l => l.reduce((n, o) => n + (S.vues[o.id] ? 1 : 0), 0);
+const artCount = l => { const v = artSeen(l); return `<span class="c${v ? " v" : ""}">${v ? v + " / " : ""}${l.length}</span>`; };
+function artEyebrow(){
+  const v = Object.keys(S.vues).length, n = S.art.d ? S.art.d.length : 989;
+  $("#h-eyebrow").textContent = "Où voir les peintures du livre";
+  $("#art-info").textContent = `${v} peinture${v > 1 ? "s" : ""} vue${v > 1 ? "s" : ""} sur ${n}`;
+}
+async function openArt(){
+  if(S.art.d){ renderArt(); return; }
+  try{
+    const r = await fetch("peintures.json", { cache: "no-cache" });
+    if(!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    S.art.d = j.oeuvres.map(([id, t, a, y, li, ok, note]) => { const [cont, pays, ville, mus, info] = j.lieux[li]; return { id, t, a, y, li, ok, note, cont, pays, ville, mus, info, k: artNorm([t, a, mus, ville, pays].join(" ")) }; });
+    if(S.tab === "art"){ artEyebrow(); renderArt(); }
+  }catch(e){ $("#art-body").innerHTML = `<p class="notice">La liste des peintures n'a pas pu se charger. Vérifie ta connexion, puis rouvre l'onglet.</p>`; }
+}
+function renderArt(){
+  if(!S.art.d) return;
+  const D = S.art.d, inC = S.art.cont === "Tous" ? D : D.filter(o => o.cont === S.art.cont);
+  const P = [...artMap(inC, o => o.pays)].sort(S.art.cont === "Tous" ? (a, b) => (a[1][0].cont === "Non localisées") - (b[1][0].cont === "Non localisées") || artAlpha(a, b) : artAlpha);
+  if(!P.some(p => p[0] === S.art.pays)) S.art.pays = "";
+  if(P.length === 1) S.art.pays = P[0][0];
+  const chip = (attr, v, label, n, on) => `<button class="chip" type="button" ${attr}="${esc(v)}" aria-pressed="${on}">${label}<small>${n}</small></button>`;
+  $("#art-cont").innerHTML = chip("data-c", "Tous", "Tous", D.length, S.art.cont === "Tous") + ART_C.map(c => chip("data-c", c, esc(c), D.filter(o => o.cont === c).length, S.art.cont === c)).join("");
+  $("#art-pays").innerHTML = (P.length > 1 ? chip("data-p", "", S.art.cont === "Non localisées" ? "Toutes" : "Tous les pays", inC.length, !S.art.pays) : "") + P.map(([p, l]) => chip("data-p", p, artFlag(p) + " " + esc(p), l.length, S.art.pays === p)).join("");
+  for(const r of ["#art-cont", "#art-pays"]){ const row = $(r), on = $('[aria-pressed="true"]', row); if(on) row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2; }
+  renderArtBody();
+}
+/* Une œuvre : la toucher la marque comme vue. */
+const artItem = (o, where) => `<button class="art-o" type="button" data-act="art-vue" data-id="${o.id}" aria-pressed="${!!S.vues[o.id]}"><span><b>${esc(o.t)}</b><small>${esc(o.a)} · ${esc(o.y)}</small>${where ? `<small class="w">${artFlag(o.pays)} ${esc(o.cont === "Non localisées" ? o.pays : o.mus + ", " + o.ville)}</small>` : ""}${o.note ? `<small>${esc(o.note)}</small>` : ""}${o.ok || o.cont === "Non localisées" ? "" : `<small class="d">Lieu à confirmer</small>`}</span><span class="k" aria-label="Vue">✓</span></button>`;
+function renderArtBody(){
+  if(!S.art.d) return;
+  const m = artNorm(S.art.q).split(/\s+/).filter(Boolean), box = $("#art-body");
+  const A = S.art.d.filter(o => (S.art.cont === "Tous" || o.cont === S.art.cont) && (!S.art.pays || o.pays === S.art.pays) && m.every(x => o.k.includes(x)));
+  if(!A.length){ box.innerHTML = `<p class="muted">Aucune peinture trouvée${S.art.pays || S.art.cont !== "Tous" ? " ici. Essaie avec « Tous »" : ""}.</p>`; return; }
+  if(m.length){
+    box.innerHTML = `<div class="art-g"><div class="art-h"><h2>Résultats</h2><span>${pl(A.length, "peinture")}</span></div><div class="art-list">${A.slice(0, 80).map(o => artItem(o, true)).join("")}</div>${A.length > 80 ? `<p class="muted small">Les 80 premières sont affichées. Précise ta recherche pour voir les autres.</p>` : ""}</div>`;
+    return;
+  }
+  if(!S.art.pays){
+    const by = artMap(A, o => o.cont);
+    box.innerHTML = ART_C.filter(c => by.has(c)).map(c => { const l = by.get(c);
+      return `<div class="art-g"><div class="art-h"><h2>${esc(c)}</h2><span>${pl(l.length, "peinture")}</span></div><div class="art-list">${[...artMap(l, o => o.pays)].sort(artAlpha).map(([p, x]) => {
+        const v = [...artMap(x, o => o.ville)].sort((a, b) => b[1].length - a[1].length).map(z => z[0]);
+        return `<button class="art-r fl" type="button" data-act="art-pays" data-p="${esc(p)}"><span class="flag" aria-hidden="true">${artFlag(p)}</span><span><b>${esc(p)}</b><small>${esc(v.join(", "))}</small></span>${artCount(x)}<span class="go" aria-hidden="true">›</span></button>`; }).join("")}</div></div>`; }).join("");
+    return;
+  }
+  /* un pays : les villes, la plus riche en premier, et leurs musées */
+  const names = l => { const s = [...new Set(l.map(o => o.a))]; return l.length === 1 ? `${l[0].t}, ${l[0].a}` : s.join(", "); };
+  box.innerHTML = [...artMap(A, o => o.ville)].sort((a, b) => b[1].length - a[1].length || artAlpha(a, b)).map(([v, l]) =>
+    `<div class="art-g"><div class="art-h"><h2>${esc(v)}</h2><span>${pl(l.length, "peinture")}</span></div><div class="art-list">${[...artMap(l, o => o.li)].sort((a, b) => b[1].length - a[1].length).map(([li, x]) =>
+      `<button class="art-r" type="button" data-act="art-lieu" data-i="${li}"><span><b>${esc(x[0].mus)}</b><small>${esc(names(x))}</small></span>${artCount(x)}<span class="go" aria-hidden="true">›</span></button>`).join("")}</div></div>`).join("");
+}
+function openLieu(li){
+  const l = S.art.d.filter(o => o.li === li), o = l[0], priv = o.cont === "Non localisées";
+  openSheet(o.mus, `<div class="stack" style="gap:4px"><span class="eyebrow">${priv ? esc(o.pays) : `${artFlag(o.pays)} ${esc(o.ville)}, ${esc(o.pays)}`} · ${pl(l.length, "peinture")}</span>
+    <span class="muted small">Touche une peinture quand tu l'as vue.${priv ? "" : " Avant d'y aller, vérifie sur le site du musée qu'elle est en salle."}</span></div>
+    ${o.info ? `<p class="notice">${esc(o.info)}</p>` : ""}
+    <div class="art-list">${l.map(x => artItem(x)).join("")}</div>`);
+}
+{ let tm; $("#art-q").addEventListener("input", e => { S.art.q = e.target.value; clearTimeout(tm); tm = setTimeout(renderArtBody, 150); }); }
+$("#art-cont").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if(b){ S.art.cont = b.dataset.c; S.art.pays = ""; renderArt(); } });
+$("#art-pays").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if(b){ S.art.pays = b.dataset.p; renderArt(); } });
+
 /* ---------- sauvegarde ---------- */
 function exportCode(){
-  const json = JSON.stringify({ v: 1, sv: 2, at: Date.now(), srs: S.srs, statut: S.statut, order: S.order.length ? S.order : S.countries.map(c => c.id), streak: S.streak, flags: S.flags, voyages: S.voyages, voyage: S.vid });
+  const json = JSON.stringify({ v: 1, sv: 2, at: Date.now(), srs: S.srs, statut: S.statut, order: S.order.length ? S.order : S.countries.map(c => c.id), streak: S.streak, flags: S.flags, voyages: S.voyages, voyage: S.vid, vues: Object.keys(S.vues) });
   return "CARNET1:" + btoa(unescape(encodeURIComponent(json)));
 }
 function importCode(code){
@@ -1694,6 +1808,8 @@ function importCode(code){
     }
     save("qh-voyages", S.voyages);
   }
+  /* peintures vues : l'import ajoute, il n'enlève rien */
+  if(Array.isArray(data.vues)){ for(const id of data.vues) if(/^w\d+$/.test(id) && !S.vues[id]){ S.vues[id] = 1; added++; } save("qh-vues", S.vues); }
   applyVoyage();
   return added;
 }
@@ -1859,6 +1975,9 @@ document.addEventListener("click", e => {
     try{ const n = importCode($("#bk-in").value); msg.style.color = "var(--good)"; msg.textContent = n ? `Progression importée : ${pl(n, "question")} mise${n > 1 ? "s" : ""} à jour.` : "Rien de nouveau : ta progression ici est déjà plus récente."; renderAll(); }
     catch(err){ msg.style.color = "var(--bad)"; msg.textContent = "Ce code n'est pas reconnu. Vérifie que tu as bien copié tout le code, depuis CARNET1:"; }
   }
+  else if(act === "art-pays"){ S.art.pays = t.dataset.p; renderArt(); window.scrollTo(0, 0); }
+  else if(act === "art-lieu") openLieu(+t.dataset.i);
+  else if(act === "art-vue"){ const id = t.dataset.id, on = !S.vues[id]; if(on) S.vues[id] = 1; else delete S.vues[id]; save("qh-vues", S.vues); t.setAttribute("aria-pressed", String(on)); artEyebrow(); if(!S.art.q) renderArtBody(); }
   else if(act === "countries") openCountries();
   else if(act === "open-country"){ if(S.tab === "pays"){ S.quiz.country = t.dataset.country; S.quiz.period = "all"; S.quiz.ahead = false; resetSession(); renderFilters(); nextQuestion(); window.scrollTo(0, 0); } else openCountry(t.dataset.country); }
   else if(act === "add-country") openAddCountry();
