@@ -3,7 +3,7 @@
    Icônes, polices, fond de carte : cache d'abord. */
 /* Numéro de version : à augmenter à chaque mise à jour, en même temps que APPV dans index.html.
    Préfixe « histoire- » : les autres applis sur robinmacfly.github.io ont leurs propres caches. */
-const VERSION = "68";
+const VERSION = "69";
 const CACHE = "histoire-v" + VERSION;
 const SHELL = ["./", "index.html", "pays.json", "peintures.json", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 

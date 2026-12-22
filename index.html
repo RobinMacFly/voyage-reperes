@@ -533,7 +533,7 @@ function yearQs(c){
 }
 const qsOf = c => [...(c.questions||[]), ...yearQs(c)];
 const allQ = () => S.countries.flatMap(c => qsOf(c).map(q => ({...q, cid:c.id})));
-const APPV = "68 (22 déc.)"; /* même numéro que VERSION dans sw.js */
+const APPV = "69 (22 déc.)"; /* même numéro que VERSION dans sw.js */
 S.flags = load("qh-flags", {});
 const GEO_ST = { villes: "Villes", relief: "Relief et eau", frontieres: "Frontières", population: "Population", economie: "Économie" };
 const byId = id => S.countries.find(c => c.id === id);
@@ -1697,8 +1697,8 @@ function openAddCountry(){
 
 /* ---------- peintures (livre des 1001 peintures) ----------
    peintures.json : lieux = [continent, pays, ville, musée, info] ; oeuvres = [id, titre, artiste, date, lieu, vérifié, note, lien].
-   lien = article Wikipédia vérifié : « f: » français, « e: » anglais ; « af: / ae: » page de l'artiste et « mf: » page du musée
-   quand l'œuvre n'a pas d'article ; vide = recherche dans Wikipédia. */
+   lien = toujours centré sur l'œuvre : « f: » article Wikipédia français, « e: » anglais ; « https… » page de l'œuvre
+   (musée, Art UK, Google Arts & Culture…) ; « i:titre anglais » recherche d'images quand aucune page n'existe. */
 try{ localStorage.removeItem("qh-vues"); localStorage.removeItem("qh-art1"); }catch(e){}
 S.art = { cont: "Tous", pays: "", q: "", d: null };
 const ART_C = ["Océanie", "Asie", "Amérique du Nord", "Europe", "Amérique du Sud", "Afrique", "Non localisées"];
@@ -1711,9 +1711,11 @@ const artEyebrow = () => { $("#h-eyebrow").textContent = "Où voir les peintures
 /* ---------- lien vers un visuel ---------- */
 const ART_STOP = new Set("le la les l de du des d un une et a au aux en dans sur avec son sa ses the of".split(" "));
 const artWords = t => artNorm(t.replace(/\([^)]*\)/g, "")).split(/[^a-z0-9]+/).filter(w => w && !ART_STOP.has(w));
-const artWiki = o => { const l = o.lien || "", i = l.indexOf(":"), k = l.slice(0, Math.max(i, 0)), en = k.endsWith("e");
-  if(i < 0) return { u: "https://fr.wikipedia.org/w/index.php?ns0=1&search=" + encodeURIComponent(o.a === "Anonyme" ? o.t : o.a), n: "Recherche" };
-  return { u: `https://${en ? "en" : "fr"}.wikipedia.org/wiki/${encodeURIComponent(l.slice(i + 1).replace(/ /g, "_"))}`, n: k[0] === "a" ? "Artiste" : k[0] === "m" ? "Musée" : en ? "Wikipédia (en)" : "Wikipédia" }; };
+const ART_SITE = [["artuk.org", "Art UK"], ["artsandculture.google.com", "Google Arts"], ["commons.wikimedia.org", "Photo"], ["www.moma.org", "MoMA"], ["www.tate.org.uk", "Tate"], ["www.metmuseum.org", "The Met"], ["www.wga.hu", "Web Gallery"], ["smartify.org", "Smartify"], ["www.christies.com", "Christie's"], ["www.gerhard-richter.com", "Site Richter"], ["www.cezannecatalogue.com", "Catalogue"], ["rkd.nl", "RKD"]];
+const artWiki = o => { const l = o.lien || "", t = l.slice(2);
+  if(/^https?:/.test(l)){ const h = l.split("/")[2], x = ART_SITE.find(z => z[0] === h); return { u: encodeURI(decodeURI(l)), n: x ? x[1] : "Musée" }; }
+  if(/^[fe]:/.test(l)) return { u: `https://${l[0] === "e" ? "en" : "fr"}.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g, "_"))}`, n: l[0] === "e" ? "Wikipédia (en)" : "Wikipédia" };
+  return { u: "https://www.google.com/search?udm=2&q=" + encodeURIComponent(`${o.a === "Anonyme" ? (o.cont === "Non localisées" ? "" : o.mus) : o.a} ${t || o.t} ${o.y}`.trim()), n: "Images" }; };
 const ART_GO = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg>`;
 async function openArt(){
   if(S.art.d){ renderArt(); return; }
@@ -1797,7 +1799,7 @@ async function artSiteOf(o){
 function openLieu(li){
   const l = S.art.d.filter(o => o.li === li), o = l[0], priv = o.cont === "Non localisées", li2 = o.mus + "|" + o.ville;
   openSheet(o.mus, `<div class="stack" style="gap:4px"><span class="eyebrow">${priv ? esc(o.pays) : `${artFlag(o.pays)} ${esc(o.ville)}, ${esc(o.pays)}`} · ${pl(l.length, "peinture")}</span>
-    <span class="muted small">Touche une peinture pour ouvrir sa page Wikipédia, ou celle de l'artiste si l'œuvre n'en a pas.${priv ? "" : " Avant d'y aller, vérifie sur le site du musée qu'elle est en salle."}</span></div>
+    <span class="muted small">Touche une peinture pour la voir.${priv ? "" : " Avant d'y aller, vérifie sur le site du musée qu'elle est en salle."}</span></div>
     ${priv ? "" : `<div class="art-go"><a id="art-site" target="_blank" rel="noopener" href="${esc(ART_S[li2] || "https://www.google.com/search?q=" + encodeURIComponent(`${o.mus} ${o.ville} site officiel`))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5 12 4l8 5.5M5.5 10v8M10 10v8M14 10v8M18.5 10v8M4 20h16"/></svg>Site du musée</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(`${o.mus}, ${o.ville}, ${o.pays}`)}">${ICON.map}Google Maps</a></div>`}
     ${o.info ? `<p class="notice">${esc(o.info)}</p>` : ""}
     <div class="art-list">${l.map(x => artItem(x)).join("")}</div>`, box => {
