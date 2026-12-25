@@ -3,9 +3,9 @@
    Icônes, polices, fond de carte : cache d'abord. */
 /* Numéro de version : à augmenter à chaque mise à jour, en même temps que APPV dans index.html.
    Préfixe « histoire- » : les autres applis sur robinmacfly.github.io ont leurs propres caches. */
-const VERSION = "70";
+const VERSION = "71";
 const CACHE = "histoire-v" + VERSION;
-const SHELL = ["./", "index.html", "pays.json", "peintures.json", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
+const SHELL = ["./", "index.html", "pays.json", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -18,7 +18,7 @@ self.addEventListener("fetch", e => {
   if(req.method !== "GET") return;
   const url = new URL(req.url);
   const sameOrigin = url.origin === self.location.origin;
-  const fresh = sameOrigin && (req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith(".html") || url.pathname.endsWith("pays.json") || url.pathname.endsWith("peintures.json"));
+  const fresh = sameOrigin && (req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith(".html") || url.pathname.endsWith("pays.json"));
   if(fresh){
     e.respondWith(
       fetch(req, { cache: "no-cache" }).then(res => {
