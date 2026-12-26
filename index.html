@@ -496,7 +496,7 @@ function yearQs(c){
 }
 const qsOf = c => [...(c.questions||[]), ...yearQs(c)];
 const allQ = () => S.countries.flatMap(c => qsOf(c).map(q => ({...q, cid:c.id})));
-const APPV = "71 (25 déc.)"; /* même numéro que VERSION dans sw.js */
+const APPV = "72 (26 déc.)"; /* même numéro que VERSION dans sw.js */
 S.flags = load("qh-flags", {});
 const GEO_ST = { villes: "Villes", relief: "Relief et eau", frontieres: "Frontières", population: "Population", economie: "Économie" };
 const byId = id => S.countries.find(c => c.id === id);
@@ -797,7 +797,25 @@ function miniMapSVG(q, c){
   g += `<circle class="pin" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="8.5"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.8" fill="var(--surface)"/>`;
   return `<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Situation de ${esc(q.p.n)}">${landSVG(P, S.countries.map(x => x.en || x.name), c?.en || c?.name)}${gratSVG(P, 5)}${g}</svg>`;
 }
+/* carte dessinée pour une question (champ m) : lignes (fleuves, routes), zones, points ; sans capitales */
+function themeMapSVG(m){
+  const W = 400, all = [...(m.lignes||[]).flatMap(l => l.pts.map(([lat, lon]) => ({lat, lon}))), ...(m.pts||[]), ...(m.zones||[]).flatMap(z => [{lat: z.lat+z.ry, lon: z.lon-z.rx}, {lat: z.lat-z.ry, lon: z.lon+z.rx}])];
+  const las = all.map(p => p.lat), los = all.map(p => p.lon), k = Math.cos((Math.min(...las)+Math.max(...las))/2*Math.PI/180);
+  const H = Math.round(Math.max(220, Math.min(440, 352*(Math.max(...las)-Math.min(...las))/Math.max(1, (Math.max(...los)-Math.min(...los))*k)+48)));
+  const P = project(all, W, H, 24, 4, 3), n = v => v.toFixed(1);
+  const txt = (t, ll, col, sz) => { const [x, y] = P.f(ll[0], ll[1]); return `<text class="lab" x="${n(x)}" y="${n(y)}" text-anchor="middle" style="${col ? `fill:${col};` : ""}font-size:${sz}px">${esc(t)}</text>`; };
+  let g = "", labs = "";
+  for(const z of m.zones||[]){ const [x, y] = P.f(z.lat, z.lon); g += `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(z.rx*P.k*P.s)}" ry="${n(z.ry*P.s)}" fill="#8a5a44" opacity=".28"/>`; labs += txt(z.n, z.lab || [z.lat, z.lon], "", 11); }
+  for(const l of m.lignes||[]){
+    g += `<path d="${l.pts.map(([la, lo], i) => { const [x, y] = P.f(la, lo); return (i ? "L" : "M") + n(x) + " " + n(y); }).join("")}" fill="none" stroke="${esc(l.c)}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const [x, y] = P.f(...l.pts[0]); g += `<circle cx="${n(x)}" cy="${n(y)}" r="4.5" fill="${esc(l.c)}" stroke="var(--surface)" stroke-width="1.5"/>`;
+    labs += txt(l.n, l.lab, l.c, 13);
+  }
+  for(const p of m.pts||[]){ const [x, y] = P.f(p.lat, p.lon); g += `<circle class="cap" cx="${n(x)}" cy="${n(y)}" r="2.8"/>`; labs += `<text class="lab" x="${n(x+(p.g?-5:6))}" y="${n(y+(p.g?14:4))}" text-anchor="${p.g?"end":"start"}">${esc(p.n)}</text>`; }
+  return `<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.n)}">${landSVG(P, [], null)}${gratSVG(P, 5)}${g}${labs}</svg>`;
+}
 function renderMaps(){
+  const tm = $("#theme-map"); if(tm){ const q = allQ().find(x => x.id === tm.dataset.q); if(q && q.m) tm.innerHTML = themeMapSVG(q.m); }
   const r = $("#route-map"); if(r) r.innerHTML = routeSVG();
   const m = $("#mini-map"); if(m && m.dataset.q){ const q = allQ().find(x => x.id === m.dataset.q); if(q) m.innerHTML = miniMapSVG(q, byId(q.cid)); }
 }
@@ -1518,6 +1536,7 @@ function openDetail(qid){
     <div class="prose">${md(q.d || q.e)}</div>
     ${q.r ? `<div class="retenir"><span class="eyebrow">À retenir</span><p>${esc(q.r)}</p></div>` : ""}
     ${q.dt && q.dt.length ? `<div class="stack" style="gap:8px"><span class="eyebrow">Repères</span><ol class="timeline">${q.dt.map(([y,t]) => `<li><span class="y">${esc(y)}</span><span>${esc(t)}</span></li>`).join("")}</ol></div>` : ""}
+    ${q.m ? `<div class="stack" style="gap:8px"><span class="eyebrow">Sur la carte</span><div class="minimap"><div id="theme-map" data-q="${esc(q.id)}">${themeMapSVG(q.m)}</div><p>${esc(q.m.n)}${q.m.pc ? `<br><span class="muted">${esc(q.m.pc)}</span>` : ""}</p></div></div>` : ""}
     ${q.p && isFinite(q.p.lat) ? `<div class="stack" style="gap:8px"><span class="eyebrow">${q.pc ? "Sur la carte" : "Où c'est"}</span><div class="minimap"><div id="mini-map" data-q="${esc(q.id)}">${miniMapSVG(q, c)}</div><p>${esc(q.p.n)}${q.pc ? `<br><span class="muted">${esc(q.pc)}</span>` : ""}</p></div></div>` : ""}
     ${(() => { const i = q.fr && c && c.frise ? c.frise.findIndex(e => e.t === q.fr && e.fiche) : -1; return i < 0 ? "" : `<button class="btn ficheBtn" type="button" data-act="fiche" data-country="${esc(c.id)}" data-i="${i}">📖 Voir la fiche · ${esc(c.frise[i].ds)} · ${esc(q.fr)}</button>`; })()}
     <div class="stack" style="gap:8px"><span class="eyebrow">Voir</span>${linksFor(q, c)}</div>
