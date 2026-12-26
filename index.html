@@ -496,7 +496,7 @@ function yearQs(c){
 }
 const qsOf = c => [...(c.questions||[]), ...yearQs(c)];
 const allQ = () => S.countries.flatMap(c => qsOf(c).map(q => ({...q, cid:c.id})));
-const APPV = "72 (26 déc.)"; /* même numéro que VERSION dans sw.js */
+const APPV = "73 (26 déc.)"; /* même numéro que VERSION dans sw.js */
 S.flags = load("qh-flags", {});
 const GEO_ST = { villes: "Villes", relief: "Relief et eau", frontieres: "Frontières", population: "Population", economie: "Économie" };
 const byId = id => S.countries.find(c => c.id === id);
@@ -1537,7 +1537,7 @@ function openDetail(qid){
     ${q.r ? `<div class="retenir"><span class="eyebrow">À retenir</span><p>${esc(q.r)}</p></div>` : ""}
     ${q.dt && q.dt.length ? `<div class="stack" style="gap:8px"><span class="eyebrow">Repères</span><ol class="timeline">${q.dt.map(([y,t]) => `<li><span class="y">${esc(y)}</span><span>${esc(t)}</span></li>`).join("")}</ol></div>` : ""}
     ${q.m ? `<div class="stack" style="gap:8px"><span class="eyebrow">Sur la carte</span><div class="minimap"><div id="theme-map" data-q="${esc(q.id)}">${themeMapSVG(q.m)}</div><p>${esc(q.m.n)}${q.m.pc ? `<br><span class="muted">${esc(q.m.pc)}</span>` : ""}</p></div></div>` : ""}
-    ${q.p && isFinite(q.p.lat) ? `<div class="stack" style="gap:8px"><span class="eyebrow">${q.pc ? "Sur la carte" : "Où c'est"}</span><div class="minimap"><div id="mini-map" data-q="${esc(q.id)}">${miniMapSVG(q, c)}</div><p>${esc(q.p.n)}${q.pc ? `<br><span class="muted">${esc(q.pc)}</span>` : ""}</p></div></div>` : ""}
+    ${q.p && !q.nc && isFinite(q.p.lat) ? `<div class="stack" style="gap:8px"><span class="eyebrow">${q.pc ? "Sur la carte" : "Où c'est"}</span><div class="minimap"><div id="mini-map" data-q="${esc(q.id)}">${miniMapSVG(q, c)}</div><p>${esc(q.p.n)}${q.pc ? `<br><span class="muted">${esc(q.pc)}</span>` : ""}</p></div></div>` : ""}
     ${(() => { const i = q.fr && c && c.frise ? c.frise.findIndex(e => e.t === q.fr && e.fiche) : -1; return i < 0 ? "" : `<button class="btn ficheBtn" type="button" data-act="fiche" data-country="${esc(c.id)}" data-i="${i}">📖 Voir la fiche · ${esc(c.frise[i].ds)} · ${esc(q.fr)}</button>`; })()}
     <div class="stack" style="gap:8px"><span class="eyebrow">Voir</span>${linksFor(q, c)}</div>
     ${STANDALONE ? "" : `<div class="stack" style="gap:10px">
