@@ -497,7 +497,7 @@ function yearQs(c){
 }
 const qsOf = c => [...(c.questions||[]), ...yearQs(c)];
 const allQ = () => S.countries.flatMap(c => qsOf(c).map(q => ({...q, cid:c.id})));
-const APPV = "74 (26 déc.)"; /* même numéro que VERSION dans sw.js */
+const APPV = "75 (27 déc.)"; /* même numéro que VERSION dans sw.js */
 S.flags = load("qh-flags", {});
 const GEO_ST = { villes: "Villes", relief: "Relief et eau", frontieres: "Frontières", population: "Population", economie: "Économie" };
 const byId = id => S.countries.find(c => c.id === id);
@@ -1015,9 +1015,9 @@ function pickQuestion(){
   const avail = pool.filter(q => !sess.has(base(q)));
   const due = shuffle(avail.filter(q => srsState(q.id, now) === "due")).sort((a,b) => (S.srs[b.id].lastKo ? 1 : 0) - (S.srs[a.id].lastKo ? 1 : 0));
   const nw = shuffle(avail.filter(q => srsState(q.id, now) === "new"));
-  /* Une révision, une nouvelle question, en alternance. */
+  /* 5 révisions pour 3 nouvelles questions, réparties sur 8 (demande de Robin, 27/12/2026) : R N R R N R N R. */
   S.quiz.seq = (S.quiz.seq || 0) + 1;
-  const wantDue = S.quiz.seq % 2 === 1;
+  const wantDue = ![2, 5, 7].includes((S.quiz.seq - 1) % 8 + 1);
   if(due.length && (wantDue || !nw.length)) return { q: due[0], why: "due" };
   if(nw.length) return { q: nw[0], why: "new" };
   if(S.quiz.ahead){
