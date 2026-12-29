@@ -498,7 +498,7 @@ function yearQs(c){
 }
 const qsOf = c => [...(c.questions||[]), ...yearQs(c)];
 const allQ = () => S.countries.flatMap(c => qsOf(c).map(q => ({...q, cid:c.id})));
-const APPV = "86 (29 déc.)"; /* même numéro que VERSION dans sw.js */
+const APPV = "87 (30 déc.)"; /* même numéro que VERSION dans sw.js */
 S.flags = load("qh-flags", {});
 const GEO_ST = { villes: "Villes", relief: "Relief et eau", frontieres: "Frontières", population: "Population", economie: "Économie" };
 const byId = id => S.countries.find(c => c.id === id);
@@ -523,10 +523,10 @@ S.voyages = load("qh-voyages", []);
 S.vid = load("qh-voyage", "tdm");
 /* Partie d'un pays révisée dans un voyage (29 déc. 2026). Dans pays.json, un pays peut avoir « zone » (le nom d'une
    région) et des questions marquées zone:1. Le choix par voyage est personnel : qh-zones seulement, jamais pays.json.
-   {voyage: {pays: "zone" | "reste"}} ; sans choix : la zone dans le Tour du monde, le reste ailleurs (accord de Robin, 29 déc.). La frise reste complète. */
+   {voyage: {pays: "zone" | "reste"}} ; sans choix : tout le pays ; si le pays a zd:1, la zone dans le Tour du monde et le reste ailleurs (Bulgarie seulement, accord de Robin). La frise reste complète. */
 S.zones = load("qh-zones", {});
-const zoneIn = (vid, cid) => (S.zones[vid] || {})[cid] || (vid === "tdm" ? "zone" : "reste");
-function cutZone(vid, c){ const z = c.zone ? zoneIn(vid, c.id) : "tout"; return z === "tout" ? c : { ...c, questions: (c.questions||[]).filter(q => !!q.zone === (z === "zone")) }; }
+const zoneIn = (vid, c) => (S.zones[vid] || {})[c.id] || (!c.zd ? "tout" : vid === "tdm" ? "zone" : "reste");
+function cutZone(vid, c){ const z = c.zone ? zoneIn(vid, c) : "tout"; return z === "tout" ? c : { ...c, questions: (c.questions||[]).filter(q => !!q.zone === (z === "zone")) }; }
 const TDM = { id: "tdm", n: "Tour du monde", y: "2026-2027" };
 /* du plus récent au plus ancien ; « s » (facultatif) départage deux voyages de la même année */
 const vKey = v => String(v.s || v.y || "");
@@ -1812,7 +1812,7 @@ function openVoyage(vid, replace){
   const list = voyageCountriesFor(vid), on = vid === S.vid;
   const row = c => { const soon = soonIn(vid, c); return `<div class="prow" data-cid="${esc(c.id)}"><span class="flag" aria-hidden="true">${esc(c.flag||"🏳️")}</span>
     <span class="nm">${esc(c.name)}</span>
-    <span class="seg" role="group" aria-label="Statut de ${esc(c.name)}"><button data-act="set-statut" data-voyage="${esc(vid)}" data-country="${esc(c.id)}" data-v="visite" aria-pressed="${!soon}">Visité</button><button data-act="set-statut" data-voyage="${esc(vid)}" data-country="${esc(c.id)}" data-v="prevu" aria-pressed="${soon}">Non visité</button></span><span class="grip" aria-label="Déplacer ${esc(c.name)}" role="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h.01M16 6h.01M8 12h.01M16 12h.01M8 18h.01M16 18h.01"/></svg></span>${c.zone ? `<div class="pz"><span class="muted small">Questions</span><span class="seg" role="group" aria-label="Questions sur ${esc(c.name)}">${[["tout","Tout"],["zone",c.zone],["reste","Reste du pays"]].map(([k, n]) => `<button data-act="set-zone" data-voyage="${esc(vid)}" data-country="${esc(c.id)}" data-v="${k}" aria-pressed="${zoneIn(vid, c.id) === k}">${esc(n)}</button>`).join("")}</span></div>` : ""}</div>`; };
+    <span class="seg" role="group" aria-label="Statut de ${esc(c.name)}"><button data-act="set-statut" data-voyage="${esc(vid)}" data-country="${esc(c.id)}" data-v="visite" aria-pressed="${!soon}">Visité</button><button data-act="set-statut" data-voyage="${esc(vid)}" data-country="${esc(c.id)}" data-v="prevu" aria-pressed="${soon}">Non visité</button></span><span class="grip" aria-label="Déplacer ${esc(c.name)}" role="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h.01M16 6h.01M8 12h.01M16 12h.01M8 18h.01M16 18h.01"/></svg></span>${c.zone ? `<div class="pz"><span class="muted small">Questions</span><span class="seg" role="group" aria-label="Questions sur ${esc(c.name)}">${[["tout","Tout"],["zone",c.zone],["reste","Reste du pays"]].map(([k, n]) => `<button data-act="set-zone" data-voyage="${esc(vid)}" data-country="${esc(c.id)}" data-v="${k}" aria-pressed="${zoneIn(vid, c) === k}">${esc(n)}</button>`).join("")}</span></div>` : ""}</div>`; };
   openSheet(v.n, `
     <p class="muted small">${esc(v.y||"")} · ${list.length} pays${on ? " · voyage en cours de révision" : ""}</p>
     ${on ? "" : `<button class="btn primary" data-act="voyage" data-v="${esc(vid)}">Réviser ce voyage</button>`}
