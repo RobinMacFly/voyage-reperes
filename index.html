@@ -498,7 +498,7 @@ function yearQs(c){
 }
 const qsOf = c => [...(c.questions||[]), ...yearQs(c)];
 const allQ = () => S.countries.flatMap(c => qsOf(c).map(q => ({...q, cid:c.id})));
-const APPV = "85 (29 déc.)"; /* même numéro que VERSION dans sw.js */
+const APPV = "86 (29 déc.)"; /* même numéro que VERSION dans sw.js */
 S.flags = load("qh-flags", {});
 const GEO_ST = { villes: "Villes", relief: "Relief et eau", frontieres: "Frontières", population: "Population", economie: "Économie" };
 const byId = id => S.countries.find(c => c.id === id);
@@ -523,9 +523,9 @@ S.voyages = load("qh-voyages", []);
 S.vid = load("qh-voyage", "tdm");
 /* Partie d'un pays révisée dans un voyage (29 déc. 2026). Dans pays.json, un pays peut avoir « zone » (le nom d'une
    région) et des questions marquées zone:1. Le choix par voyage est personnel : qh-zones seulement, jamais pays.json.
-   {voyage: {pays: "zone" | "reste"}} ; sans choix, tout le pays. La frise reste complète. */
+   {voyage: {pays: "zone" | "reste"}} ; sans choix : la zone dans le Tour du monde, le reste ailleurs (accord de Robin, 29 déc.). La frise reste complète. */
 S.zones = load("qh-zones", {});
-const zoneIn = (vid, cid) => (S.zones[vid] || {})[cid] || "tout";
+const zoneIn = (vid, cid) => (S.zones[vid] || {})[cid] || (vid === "tdm" ? "zone" : "reste");
 function cutZone(vid, c){ const z = c.zone ? zoneIn(vid, c.id) : "tout"; return z === "tout" ? c : { ...c, questions: (c.questions||[]).filter(q => !!q.zone === (z === "zone")) }; }
 const TDM = { id: "tdm", n: "Tour du monde", y: "2026-2027" };
 /* du plus récent au plus ancien ; « s » (facultatif) départage deux voyages de la même année */
